@@ -13,6 +13,7 @@ import checklistPkg from '../.test-build/data/evidenceChecklistData.js';
 import resultsPkg from '../.test-build/utils/results.js';
 import reportExportPkg from '../.test-build/utils/reportExport.js';
 import privacyPkg from '../.test-build/utils/privacy.js';
+import remindersPkg from '../.test-build/utils/reminders.js';
 
 const {
   formatCoordinates,
@@ -57,6 +58,11 @@ const {
   isValidVaultPin,
   redactSensitiveText,
 } = privacyPkg;
+const {
+  buildSmartReminders,
+  DEFAULT_REMINDER_PREFS,
+  isRemindersSnoozed,
+} = remindersPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -527,4 +533,33 @@ test('privacy helpers audit local storage, validate PINs, and redact sensitive t
   assert.equal(audit.populatedKeyCount, 2);
   assert.equal(audit.totalBytes, 1026);
   assert.equal(audit.formattedTotal, '1.0 KB');
+});
+
+test('reminders helpers detect snooze and build targeted nudges', () => {
+  const now = Date.parse('2026-12-29T12:00:00.000Z');
+  assert.equal(isRemindersSnoozed({ snoozedUntil: null }, now), false);
+  assert.equal(isRemindersSnoozed({ snoozedUntil: '2026-12-30T12:00:00.000Z' }, now), true);
+  assert.equal(isRemindersSnoozed({ snoozedUntil: '2026-12-28T12:00:00.000Z' }, now), false);
+
+  const items = buildSmartReminders(
+    { ...DEFAULT_REMINDER_PREFS, enabled: true, remindChecklists: true, remindLearning: false, remindRecords: true },
+    {
+      awarenessRead: 1,
+      awarenessTotal: 5,
+      platformReviewed: 1,
+      platformTotal: 6,
+      checklistDone: 5,
+      checklistTotal: 15,
+      evidenceStepsDone: 12,
+      evidenceStepsTotal: 12,
+      quizAttempts: 0,
+      quizBestPercent: 0,
+      gamesPlayed: 0,
+      needsDetailRecordsCount: 2,
+    }
+  );
+
+  assert.equal(items.length, 2);
+  assert.equal(items[0].id, 'rem_checklist');
+  assert.equal(items[1].id, 'rem_records');
 });

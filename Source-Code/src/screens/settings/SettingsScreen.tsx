@@ -476,6 +476,13 @@ export function SettingsScreen() {
               fullWidth
             />
             <PrimaryButton
+              label="Notifications & Learning Reminders"
+              variant="secondary"
+              icon="notifications-outline"
+              onPress={() => navigation.navigate('Reminders')}
+              fullWidth
+            />
+            <PrimaryButton
               label="Export Local Backup (JSON)"
               variant="secondary"
               icon="download-outline"

@@ -6,6 +6,7 @@ export const SAFETRACE_STORAGE_KEYS = [
   { key: '@safetrace/standalone_evidence_checklist_v1', label: 'Standalone Evidence Checklist' },
   { key: '@safetrace/quiz_stats_v1', label: 'Safety Quiz Scores' },
   { key: '@safetrace/missing_proof_stats_v1', label: 'Missing Proof Game Stats' },
+  { key: '@safetrace/reminders_v1', label: 'Optional Reminder Preferences' },
 ] as const;
 
 export interface StorageAuditItem {

@@ -543,6 +543,19 @@ export function ProgressScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </SurfaceCard>
+
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('Reminders')} style={styles.toolRow}>
+            <View style={[styles.toolIcon, { backgroundColor: colors.warningSoft }]}>
+              <Ionicons name="notifications-outline" size={22} color={colors.warning} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Learning & Checklist Reminders</Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                Optional gentle nudges for unfinished steps
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </SurfaceCard>
         </View>
       </View>
     </ScreenContainer>
