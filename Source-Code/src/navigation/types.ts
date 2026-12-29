@@ -3,6 +3,8 @@ import type { SOSTriggerSource } from '../types/safetrace';
 
 export type OnboardingStackParamList = {
   OnboardingWelcome: undefined;
+  OnboardingFeatures: undefined;
+  OnboardingPrivacy: undefined;
   OnboardingContacts: undefined;
   OnboardingPermissions: undefined;
 };

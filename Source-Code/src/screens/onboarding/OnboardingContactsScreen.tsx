@@ -38,14 +38,14 @@ export function OnboardingContactsScreen({ navigation }: Props) {
       });
     }
     setError('');
-    navigation.navigate('OnboardingPermissions');
+    navigation.goBack();
   };
 
   return (
     <ScreenContainer edges={['top', 'bottom', 'left', 'right']} contentStyle={styles.content}>
       <AppHeader
         title="Safety Circle"
-        subtitle="Step 2 of 3"
+        subtitle="Optional · Add a trusted contact"
         leftAction={{
           icon: 'arrow-back',
           label: 'Back',
@@ -138,8 +138,8 @@ export function OnboardingContactsScreen({ navigation }: Props) {
 
       <View style={styles.footer}>
         <PrimaryButton
-          label={name.trim() ? 'Add & Continue' : 'Continue'}
-          icon="arrow-forward"
+          label={name.trim() ? 'Save Contact & Return' : 'Done'}
+          icon="checkmark"
           fullWidth
           onPress={handleAddAndContinue}
         />

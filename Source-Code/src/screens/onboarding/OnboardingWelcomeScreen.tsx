@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { OnboardingProgress } from '../../components/OnboardingProgress';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { SafeTraceLogo } from '../../components/SafeTraceLogo';
 import { ScreenContainer } from '../../components/ScreenContainer';
@@ -114,11 +115,7 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
   return (
     <ScreenContainer edges={['top', 'bottom', 'left', 'right']} contentStyle={styles.scrollContent}>
       {/* Step indicator */}
-      <View style={styles.stepDots} accessibilityLabel="Step 1 of 3">
-        <View style={[styles.stepDotActive, { backgroundColor: colors.primary }]} />
-        <View style={[styles.stepDot, { backgroundColor: colors.borderStrong }]} />
-        <View style={[styles.stepDot, { backgroundColor: colors.borderStrong }]} />
-      </View>
+      <OnboardingProgress currentStep={1} totalSteps={4} label="Purpose" />
 
       {/* Hero Section */}
       <Animated.View
@@ -256,10 +253,10 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
         {/* CTAs */}
         <View style={styles.footer}>
           <PrimaryButton
-            label="Get Started"
+            label="Next: Explore Features"
             icon="arrow-forward"
             fullWidth
-            onPress={() => navigation.navigate('OnboardingContacts')}
+            onPress={() => navigation.navigate('OnboardingFeatures')}
           />
           <PrimaryButton
             label="Skip to App"
@@ -277,22 +274,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: spacing.md,
     paddingBottom: spacing.xxxl,
-  },
-  stepDots: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  stepDotActive: {
-    width: 24,
-    height: 6,
-    borderRadius: 3,
-  },
-  stepDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
   },
   hero: {
     alignItems: 'center',

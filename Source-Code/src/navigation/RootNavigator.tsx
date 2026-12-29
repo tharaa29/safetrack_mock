@@ -17,7 +17,9 @@ import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen'
 import { IncidentsScreen } from '../screens/incidents/IncidentsScreen';
 import { ReportIncidentScreen } from '../screens/incidents/ReportIncidentScreen';
 import { OnboardingContactsScreen } from '../screens/onboarding/OnboardingContactsScreen';
+import { OnboardingFeaturesScreen } from '../screens/onboarding/OnboardingFeaturesScreen';
 import { OnboardingPermissionsScreen } from '../screens/onboarding/OnboardingPermissionsScreen';
+import { OnboardingPrivacyScreen } from '../screens/onboarding/OnboardingPrivacyScreen';
 import { OnboardingWelcomeScreen } from '../screens/onboarding/OnboardingWelcomeScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { SOSActiveScreen } from '../screens/sos/SOSActiveScreen';
@@ -40,8 +42,10 @@ function OnboardingNavigator() {
   return (
     <OnboardingStack.Navigator screenOptions={{ headerShown: false }}>
       <OnboardingStack.Screen name="OnboardingWelcome" component={OnboardingWelcomeScreen} />
-      <OnboardingStack.Screen name="OnboardingContacts" component={OnboardingContactsScreen} />
+      <OnboardingStack.Screen name="OnboardingFeatures" component={OnboardingFeaturesScreen} />
+      <OnboardingStack.Screen name="OnboardingPrivacy" component={OnboardingPrivacyScreen} />
       <OnboardingStack.Screen name="OnboardingPermissions" component={OnboardingPermissionsScreen} />
+      <OnboardingStack.Screen name="OnboardingContacts" component={OnboardingContactsScreen} />
     </OnboardingStack.Navigator>
   );
 }
