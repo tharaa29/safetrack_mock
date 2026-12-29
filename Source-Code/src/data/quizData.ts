@@ -170,6 +170,36 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       'Unmatching or blocking can hide past messages on some platforms. Saving necessary details first keeps your timeline complete.',
   },
+  {
+    id: 'q_har_3',
+    topic: 'Online Harassment',
+    question:
+      'During a gaming match, someone shouts insults and sends aggressive text messages afterward. Which identifier helps platform moderators fastest?',
+    options: [
+      'Only their temporary match nickname',
+      'Their permanent User ID / gamertag plus the match date, time, and lobby ID',
+      'Your own email password',
+      'A guess about what city they live in',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Editable nicknames change often, while permanent User IDs and match timestamps let moderation teams retrieve the exact logs quickly.',
+  },
+  {
+    id: 'q_aw_3',
+    topic: 'User Awareness',
+    question:
+      'When preparing a summary for HR, campus support, or an official reporting portal, what tone works best?',
+    options: [
+      'Angry insults about the sender’s personality',
+      'Calm, factual notes with dates, channels, and exact descriptions',
+      'Leaving out all dates so it stays shorter',
+      'Posting the whole private thread publicly first',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Objective, chronological descriptions help reviewers verify patterns quickly and take appropriate action without confusion.',
+  },
 ];
 
 export interface QuizScoreResult {

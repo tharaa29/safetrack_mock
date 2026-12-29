@@ -386,7 +386,7 @@ export function HomeScreen() {
             Interactive Safety Quiz
           </Text>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            10 quick questions on harassment, digital safety, evidence & awareness.
+            12 quick questions on harassment, digital safety, evidence & awareness.
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.safe} />

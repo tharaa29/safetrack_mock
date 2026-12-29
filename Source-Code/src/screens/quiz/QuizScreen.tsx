@@ -40,6 +40,7 @@ export function QuizScreen() {
   const [selectedTopic, setSelectedTopic] = useState<TopicFilter>('All');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [submittedIds, setSubmittedIds] = useState<Record<string, boolean>>({});
   const [stats, setStats] = useState<QuizStats>({
     bestPercent: 0,
     attempts: 0,
@@ -70,7 +71,20 @@ export function QuizScreen() {
 
   const currentQuestion = activeQuestions[currentIndex] ?? activeQuestions[0];
   const selectedAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
-  const hasAnsweredCurrent = selectedAnswer !== undefined;
+  const isSubmitted = currentQuestion ? Boolean(submittedIds[currentQuestion.id]) : false;
+
+  const submittedCount = useMemo(
+    () => activeQuestions.filter((q) => submittedIds[q.id]).length,
+    [activeQuestions, submittedIds]
+  );
+
+  const liveCorrectCount = useMemo(
+    () =>
+      activeQuestions.filter(
+        (q) => submittedIds[q.id] && answers[q.id] === q.correctIndex
+      ).length,
+    [activeQuestions, answers, submittedIds]
+  );
 
   const result = useMemo(
     () => calculateQuizScore(activeQuestions, answers),
@@ -81,12 +95,18 @@ export function QuizScreen() {
     setSelectedTopic(topic);
     setCurrentIndex(0);
     setAnswers({});
+    setSubmittedIds({});
     setPhase('playing');
   };
 
   const handleSelectOption = (optionIndex: number) => {
-    if (!currentQuestion || hasAnsweredCurrent) return;
+    if (!currentQuestion || isSubmitted) return;
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIndex }));
+  };
+
+  const handleSubmitAnswer = () => {
+    if (!currentQuestion || selectedAnswer === undefined || isSubmitted) return;
+    setSubmittedIds((prev) => ({ ...prev, [currentQuestion.id]: true }));
   };
 
   const handleNext = () => {
@@ -247,7 +267,7 @@ export function QuizScreen() {
       {/* PLAYING PHASE */}
       {phase === 'playing' && currentQuestion ? (
         <>
-          {/* Progress Bar */}
+          {/* Progress Bar & Live Score */}
           <View style={styles.progressWrap}>
             <View style={styles.rowBetween}>
               <StatusBadge
@@ -255,7 +275,7 @@ export function QuizScreen() {
                 tone={getTopicTone(currentQuestion.topic)}
               />
               <Text style={[typography.caption, typography.tabular, { color: colors.textMuted }]}>
-                {currentIndex + 1} / {activeQuestions.length}
+                Score: {liveCorrectCount}/{submittedCount} · Q{currentIndex + 1}/{activeQuestions.length}
               </Text>
             </View>
             <View style={[styles.progressTrack, { backgroundColor: colors.surfaceMuted }]}>
@@ -273,6 +293,9 @@ export function QuizScreen() {
 
           {/* Question Card */}
           <SurfaceCard padding="lg">
+            <Text style={[typography.micro, { color: colors.textMuted }]}>
+              SELECT ONE ANSWER, THEN SUBMIT
+            </Text>
             <Text style={[typography.heading, { color: colors.text, lineHeight: 26 }]}>
               {currentQuestion.question}
             </Text>
@@ -285,66 +308,59 @@ export function QuizScreen() {
               const isCorrect = idx === currentQuestion.correctIndex;
 
               let bg = colors.surface;
-              let border = colors.border;
+              let border = isSelected ? colors.primary : colors.border;
               let textColor = colors.text;
-              let iconName: keyof typeof Ionicons.glyphMap | null = null;
-              let iconColor = colors.primary;
+              let letterBg = isSelected ? colors.primary : colors.surfaceMuted;
+              let letterColor = isSelected ? '#FFFFFF' : colors.textSecondary;
+              let iconName: keyof typeof Ionicons.glyphMap | null = isSelected
+                ? 'radio-button-on'
+                : 'radio-button-off';
+              let iconColor = isSelected ? colors.primary : colors.textMuted;
 
-              if (hasAnsweredCurrent) {
+              if (!isSubmitted && isSelected) {
+                bg = colors.primarySoft;
+              }
+
+              if (isSubmitted) {
                 if (isCorrect) {
                   bg = colors.safeSoft;
                   border = colors.safe;
-                  textColor = colors.text;
+                  letterBg = colors.safe;
+                  letterColor = '#FFFFFF';
                   iconName = 'checkmark-circle';
                   iconColor = colors.safe;
                 } else if (isSelected && !isCorrect) {
                   bg = colors.dangerSoft;
                   border = colors.danger;
-                  textColor = colors.text;
+                  letterBg = colors.danger;
+                  letterColor = '#FFFFFF';
                   iconName = 'close-circle';
                   iconColor = colors.danger;
+                } else {
+                  bg = colors.surfaceMuted;
+                  border = colors.border;
+                  iconName = null;
                 }
               }
 
               return (
                 <Pressable
                   key={`opt_${idx}`}
-                  accessibilityRole="button"
-                  disabled={hasAnsweredCurrent}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected, disabled: isSubmitted }}
+                  disabled={isSubmitted}
                   onPress={() => handleSelectOption(idx)}
                   style={({ pressed }) => [
                     styles.optionCard,
                     {
                       backgroundColor: bg,
                       borderColor: border,
-                      opacity: !hasAnsweredCurrent && pressed ? 0.85 : 1,
+                      opacity: !isSubmitted && pressed ? 0.85 : 1,
                     },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.optionLetter,
-                      {
-                        backgroundColor:
-                          hasAnsweredCurrent && isCorrect
-                            ? colors.safe
-                            : hasAnsweredCurrent && isSelected
-                              ? colors.danger
-                              : colors.surfaceMuted,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        typography.micro,
-                        {
-                          color:
-                            hasAnsweredCurrent && (isCorrect || isSelected)
-                              ? '#FFFFFF'
-                              : colors.textSecondary,
-                        },
-                      ]}
-                    >
+                  <View style={[styles.optionLetter, { backgroundColor: letterBg }]}>
+                    <Text style={[typography.micro, { color: letterColor }]}>
                       {String.fromCharCode(65 + idx)}
                     </Text>
                   </View>
@@ -355,8 +371,20 @@ export function QuizScreen() {
             })}
           </View>
 
-          {/* Explanation Banner */}
-          {hasAnsweredCurrent ? (
+          {/* Submit button BEFORE submission; Instant feedback AFTER submission */}
+          {!isSubmitted ? (
+            <PrimaryButton
+              label={
+                selectedAnswer === undefined
+                  ? 'Select an Answer to Submit'
+                  : `Submit Answer (${String.fromCharCode(65 + selectedAnswer)})`
+              }
+              icon="checkmark-done"
+              disabled={selectedAnswer === undefined}
+              fullWidth
+              onPress={handleSubmitAnswer}
+            />
+          ) : (
             <>
               <SurfaceCard
                 tone={selectedAnswer === currentQuestion.correctIndex ? 'safe' : 'warning'}
@@ -370,7 +398,7 @@ export function QuizScreen() {
                         ? 'checkmark-circle'
                         : 'bulb-outline'
                     }
-                    size={20}
+                    size={22}
                     color={
                       selectedAnswer === currentQuestion.correctIndex
                         ? colors.safe
@@ -378,7 +406,7 @@ export function QuizScreen() {
                     }
                     style={{ marginTop: 1 }}
                   />
-                  <View style={{ flex: 1, gap: 3 }}>
+                  <View style={{ flex: 1, gap: 4 }}>
                     <Text
                       style={[
                         typography.micro,
@@ -391,8 +419,10 @@ export function QuizScreen() {
                       ]}
                     >
                       {selectedAnswer === currentQuestion.correctIndex
-                        ? 'CORRECT'
-                        : 'GOOD TO KNOW'}
+                        ? 'CORRECT ANSWER'
+                        : `NOT QUITE · CORRECT ANSWER: ${String.fromCharCode(
+                            65 + currentQuestion.correctIndex
+                          )}`}
                     </Text>
                     <Text style={[typography.body, { color: colors.text }]}>
                       {currentQuestion.explanation}
@@ -410,7 +440,7 @@ export function QuizScreen() {
                 onPress={handleNext}
               />
             </>
-          ) : null}
+          )}
         </>
       ) : null}
 
