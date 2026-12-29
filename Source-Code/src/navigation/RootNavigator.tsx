@@ -19,6 +19,7 @@ import { GuidesScreen } from '../screens/guides/GuidesScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen';
 import { IncidentsScreen } from '../screens/incidents/IncidentsScreen';
+import { MissingProofGameScreen } from '../screens/game/MissingProofGameScreen';
 import { ReportIncidentScreen } from '../screens/incidents/ReportIncidentScreen';
 import { OnboardingContactsScreen } from '../screens/onboarding/OnboardingContactsScreen';
 import { OnboardingFeaturesScreen } from '../screens/onboarding/OnboardingFeaturesScreen';
@@ -164,6 +165,7 @@ export function RootNavigator() {
             <RootStack.Screen name="PlatformGuides" component={PlatformGuidesScreen} />
             <RootStack.Screen name="RealExamples" component={RealExamplesScreen} />
             <RootStack.Screen name="Quiz" component={QuizScreen} />
+            <RootStack.Screen name="MissingProofGame" component={MissingProofGameScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

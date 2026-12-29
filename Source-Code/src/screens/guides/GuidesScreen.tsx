@@ -138,6 +138,28 @@ export function GuidesScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.safe} />
       </SurfaceCard>
 
+      {/* Spot the Missing Proof Game Banner */}
+      <SurfaceCard
+        tone="warning"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('MissingProofGame')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.catIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="search-circle-outline" size={22} color={colors.warning} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Spot the Missing Proof
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Hands-on activity reviewing 5 sample harassment records.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.warning} />
+      </SurfaceCard>
+
       {/* Browse 5 Categories */}
       <View style={styles.sectionBlock}>
         <SectionHeader

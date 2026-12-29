@@ -392,6 +392,28 @@ export function HomeScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.safe} />
       </SurfaceCard>
 
+      {/* Spot the Missing Proof Game Banner */}
+      <SurfaceCard
+        tone="warning"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('MissingProofGame')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.awarenessIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="search-circle-outline" size={22} color={colors.warning} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Spot the Missing Proof
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Inspect 5 sample harassment logs and spot missing details.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.warning} />
+      </SurfaceCard>
+
       {/* Explore Categories Strip */}
       <View style={styles.sectionBlock}>
         <SectionHeader

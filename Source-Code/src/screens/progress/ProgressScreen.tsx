@@ -261,6 +261,19 @@ export function ProgressScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </SurfaceCard>
+
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('MissingProofGame')} style={styles.toolRow}>
+            <View style={[styles.toolIcon, { backgroundColor: colors.dangerSoft }]}>
+              <Ionicons name="search-circle-outline" size={22} color={colors.danger} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Spot the Missing Proof</Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                Identify missing evidence in sample records
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </SurfaceCard>
         </View>
       </View>
     </ScreenContainer>

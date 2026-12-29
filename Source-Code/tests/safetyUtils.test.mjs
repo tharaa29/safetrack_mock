@@ -7,6 +7,7 @@ import safetyPkg from '../.test-build/utils/safety.js';
 import dashboardPkg from '../.test-build/utils/dashboard.js';
 import searchPkg from '../.test-build/utils/search.js';
 import quizPkg from '../.test-build/data/quizData.js';
+import missingProofPkg from '../.test-build/data/missingProofData.js';
 
 const {
   formatCoordinates,
@@ -35,6 +36,7 @@ const {
 } = dashboardPkg;
 const { searchCatalog } = searchPkg;
 const { calculateQuizScore, QUIZ_QUESTIONS } = quizPkg;
+const { evaluateMissingProofSelection, MISSING_PROOF_SCENARIOS } = missingProofPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -285,4 +287,24 @@ test('calculateQuizScore computes accuracy and supportive tier copy', () => {
   assert.equal(half.correctCount, 2);
   assert.equal(half.percent, 50);
   assert.equal(half.headline, 'Good Progress!');
+});
+
+test('evaluateMissingProofSelection scores hits, misses, and false positives', () => {
+  const scenario = MISSING_PROOF_SCENARIOS[0];
+  const allMissingIds = scenario.candidates.filter((c) => c.isMissing).map((c) => c.id);
+  const alreadyPresentId = scenario.candidates.find((c) => !c.isMissing).id;
+
+  const perfect = evaluateMissingProofSelection(scenario, allMissingIds);
+  assert.equal(perfect.isPerfect, true);
+  assert.equal(perfect.accuracyPercent, 100);
+  assert.equal(perfect.falsePositives.length, 0);
+
+  const partialWithFp = evaluateMissingProofSelection(scenario, [
+    allMissingIds[0],
+    alreadyPresentId,
+  ]);
+  assert.equal(partialWithFp.isPerfect, false);
+  assert.equal(partialWithFp.hits.length, 1);
+  assert.equal(partialWithFp.falsePositives.length, 1);
+  assert.ok(partialWithFp.accuracyPercent < 50);
 });
