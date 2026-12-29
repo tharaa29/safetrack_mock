@@ -58,6 +58,7 @@ export function HomeScreen() {
     startSos,
     recordCheckpoint,
     checkInTrip,
+    triggerQuickExit,
   } = useSafeTrace();
 
   const [selectedTopic, setSelectedTopic] = useState<FeaturedTopic | null>(null);
@@ -236,6 +237,26 @@ export function HomeScreen() {
           Search topics, guides, examples & resources…
         </Text>
         <Ionicons name="arrow-forward-circle-outline" size={18} color={colors.textMuted} />
+      </Pressable>
+
+      {/* Discreet Quick Exit Row */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Quick exit to neutral notes screen"
+        onPress={triggerQuickExit}
+        style={({ pressed }) => [
+          styles.quickExitPill,
+          {
+            backgroundColor: colors.surfaceMuted,
+            borderColor: colors.border,
+            opacity: pressed ? 0.7 : 1,
+          },
+        ]}
+      >
+        <Ionicons name="eye-off-outline" size={15} color={colors.textSecondary} />
+        <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '600' }]}>
+          Quick Exit — Hide screen instantly
+        </Text>
       </Pressable>
 
       {/* Welcome & Status Banner */}
@@ -755,6 +776,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: spacing.lg,
     minHeight: 48,
+  },
+  quickExitPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    alignSelf: 'flex-end',
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    marginTop: -spacing.sm,
   },
   bannerTop: {
     flexDirection: 'row',

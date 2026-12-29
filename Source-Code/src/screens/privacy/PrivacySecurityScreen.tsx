@@ -1,6 +1,7 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as LocalAuthentication from 'expo-local-authentication';
+import { Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -33,11 +34,42 @@ export function PrivacySecurityScreen() {
     snapshot,
     updatePreferences,
     lockVault,
+    triggerQuickExit,
     clearAllData,
     getExportJson,
   } = useSafeTrace();
 
   const [audit, setAudit] = useState<StorageAuditSummary | null>(null);
+  const [bioStatus, setBioStatus] = useState<string>('Checking device support…');
+  const [bioSupported, setBioSupported] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      setBioSupported(false);
+      setBioStatus('Available on Android & iOS devices with Face ID / Fingerprint.');
+      return;
+    }
+    Promise.all([
+      LocalAuthentication.hasHardwareAsync(),
+      LocalAuthentication.isEnrolledAsync(),
+    ])
+      .then(([hasHw, enrolled]) => {
+        if (hasHw && enrolled) {
+          setBioSupported(true);
+          setBioStatus('Ready — Face ID / Fingerprint enrolled on this device.');
+        } else if (hasHw) {
+          setBioSupported(false);
+          setBioStatus('Biometric sensor detected, but none enrolled in device settings.');
+        } else {
+          setBioSupported(false);
+          setBioStatus('No biometric hardware detected; use the 4-digit PIN lock.');
+        }
+      })
+      .catch(() => {
+        setBioSupported(false);
+        setBioStatus('Biometric status unavailable right now.');
+      });
+  }, []);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [pinNotice, setPinNotice] = useState('');
@@ -230,6 +262,46 @@ export function PrivacySecurityScreen() {
               fullWidth
             />
           ) : null}
+
+          <View style={[styles.toggleRow, styles.divider, { borderTopColor: colors.border }]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>
+                Biometric Unlock (Face ID / Fingerprint)
+              </Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                {bioStatus}
+              </Text>
+            </View>
+            <Switch
+              value={Boolean(snapshot.preferences.biometricLockEnabled)}
+              disabled={!bioSupported && !snapshot.preferences.biometricLockEnabled}
+              onValueChange={(value) => updatePreferences({ biometricLockEnabled: value })}
+            />
+          </View>
+        </SurfaceCard>
+      </View>
+
+      {/* Quick Exit Discreet Cover */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader title="Quick Exit" />
+        <SurfaceCard tone="warning" elevated={false} padding="lg">
+          <View style={styles.rowBetween}>
+            <Text style={[typography.bodyStrong, { color: colors.text }]}>
+              Instant Discreet Cover Screen
+            </Text>
+            <StatusBadge label="ONE TAP" tone="warning" icon="eye-off-outline" />
+          </View>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Immediately hides sensitive SafeTrace records behind a neutral &quot;Daily Notes&quot;
+            checklist and locks your vault (if PIN or biometrics are enabled).
+          </Text>
+          <PrimaryButton
+            label="Trigger Quick Exit Now"
+            icon="eye-off-outline"
+            variant="secondary"
+            onPress={triggerQuickExit}
+            fullWidth
+          />
         </SurfaceCard>
       </View>
 
@@ -414,5 +486,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 2,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  divider: {
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
 });

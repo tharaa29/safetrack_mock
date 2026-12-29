@@ -817,8 +817,11 @@ interface SafeTraceContextValue {
   resetSampleData: () => Promise<void>;
   clearAllData: () => Promise<void>;
   isVaultLocked: boolean;
+  isQuickExitActive: boolean;
   lockVault: () => void;
   unlockVault: () => void;
+  triggerQuickExit: () => void;
+  dismissQuickExit: () => void;
   getExportJson: () => string;
   triggerHaptic: (kind?: 'light' | 'medium' | 'heavy' | 'success' | 'warning') => void;
 }
@@ -831,6 +834,7 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
     snapshot: createSeedSnapshot(),
   });
   const [isVaultLocked, setIsVaultLocked] = useState(false);
+  const [isQuickExitActive, setIsQuickExitActive] = useState(false);
   const simStepRef = useRef(0);
 
   useEffect(() => {
@@ -838,7 +842,7 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
     loadSafeTraceSnapshot().then((loaded) => {
       if (active) {
         dispatch({ type: 'HYDRATE', payload: loaded });
-        if (loaded.preferences.vaultPin) {
+        if (loaded.preferences.vaultPin || loaded.preferences.biometricLockEnabled) {
           setIsVaultLocked(true);
         }
       }
@@ -1007,19 +1011,34 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
       clearAllData: async () => {
         await clearSafeTraceSnapshot();
         setIsVaultLocked(false);
+        setIsQuickExitActive(false);
         dispatch({ type: 'CLEAR_ALL_DATA' });
       },
       isVaultLocked,
+      isQuickExitActive,
       lockVault: () => {
-        if (state.snapshot.preferences.vaultPin) {
+        if (
+          state.snapshot.preferences.vaultPin ||
+          state.snapshot.preferences.biometricLockEnabled
+        ) {
           setIsVaultLocked(true);
         }
       },
       unlockVault: () => setIsVaultLocked(false),
+      triggerQuickExit: () => {
+        if (
+          state.snapshot.preferences.vaultPin ||
+          state.snapshot.preferences.biometricLockEnabled
+        ) {
+          setIsVaultLocked(true);
+        }
+        setIsQuickExitActive(true);
+      },
+      dismissQuickExit: () => setIsQuickExitActive(false),
       getExportJson: () => exportSnapshotAsJson(state.snapshot),
       triggerHaptic,
     };
-  }, [state.hydrated, state.snapshot, isVaultLocked, recordCheckpoint, simulateStepForward, triggerHaptic]);
+  }, [state.hydrated, state.snapshot, isVaultLocked, isQuickExitActive, recordCheckpoint, simulateStepForward, triggerHaptic]);
 
   return <SafeTraceContext.Provider value={value}>{children}</SafeTraceContext.Provider>;
 }

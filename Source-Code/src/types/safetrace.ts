@@ -47,6 +47,7 @@ export interface AppPreferences {
   hapticsEnabled: boolean;
   onboardingCompleted: boolean;
   vaultPin?: string | null;
+  biometricLockEnabled?: boolean;
 }
 
 export interface EmergencyContact {

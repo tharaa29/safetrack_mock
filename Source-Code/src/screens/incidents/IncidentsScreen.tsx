@@ -28,7 +28,7 @@ const STATUS_FILTERS: Array<IncidentStatus | 'all'> = ['all', 'open', 'monitorin
 export function IncidentsScreen() {
   const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
-  const { snapshot, latestPoint } = useSafeTrace();
+  const { snapshot, latestPoint, triggerQuickExit } = useSafeTrace();
 
   const [query, setQuery] = useState('');
   const [severity, setSeverity] = useState<IncidentSeverity | 'all'>('all');
@@ -44,6 +44,11 @@ export function IncidentsScreen() {
       <AppHeader
         title="Activity"
         subtitle={`${snapshot.incidents.length} documented event(s)`}
+        leftAction={{
+          icon: 'eye-off-outline',
+          label: 'Quick exit and hide screen',
+          onPress: triggerQuickExit,
+        }}
         rightAction={{
           icon: 'add',
           label: 'Open guided record builder',

@@ -30,6 +30,7 @@ export function createSeedSnapshot(): SafeTraceSnapshot {
       hapticsEnabled: true,
       onboardingCompleted: false,
       vaultPin: null,
+      biometricLockEnabled: false,
     },
     contacts: [
       {

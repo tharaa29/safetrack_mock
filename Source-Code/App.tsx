@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { QuickExitCover } from './src/components/QuickExitCover';
 import { VaultLockScreen } from './src/components/VaultLockScreen';
 import { SafeTraceProvider, useSafeTrace } from './src/context/SafeTraceContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
@@ -19,22 +20,36 @@ function AppShell() {
 
 function ThemedRoot() {
   const { isDark } = useTheme();
-  const { hydrated, snapshot, isVaultLocked, unlockVault } = useSafeTrace();
+  const {
+    hydrated,
+    snapshot,
+    isVaultLocked,
+    isQuickExitActive,
+    unlockVault,
+    dismissQuickExit,
+  } = useSafeTrace();
   const [showSplash, setShowSplash] = useState(true);
 
   const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
   }, []);
 
-  const vaultPin = snapshot.preferences.vaultPin;
+  const vaultPin = snapshot.preferences.vaultPin ?? null;
+  const biometricEnabled = Boolean(snapshot.preferences.biometricLockEnabled);
+  const lockActive = Boolean(vaultPin || biometricEnabled);
 
   return (
     <View style={styles.root}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style={isQuickExitActive ? 'dark' : isDark ? 'light' : 'dark'} />
       {hydrated ? <RootNavigator /> : null}
-      {hydrated && !showSplash && isVaultLocked && vaultPin ? (
-        <VaultLockScreen expectedPin={vaultPin} onUnlock={unlockVault} />
+      {hydrated && !showSplash && isVaultLocked && lockActive && !isQuickExitActive ? (
+        <VaultLockScreen
+          expectedPin={vaultPin}
+          biometricEnabled={biometricEnabled}
+          onUnlock={unlockVault}
+        />
       ) : null}
+      {isQuickExitActive ? <QuickExitCover onReturnToApp={dismissQuickExit} /> : null}
       {showSplash ? (
         <SplashScreen ready={hydrated} onFinish={handleSplashFinish} />
       ) : null}
