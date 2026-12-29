@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +21,15 @@ const DECOY_NOTES = [
  */
 export function QuickExitCover({ onReturnToApp }: QuickExitCoverProps) {
   const [checkedIds, setCheckedIds] = useState<string[]>(['n2']);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      BackHandler.exitApp();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
 
   const toggleNote = (id: string) => {
     setCheckedIds((prev) =>

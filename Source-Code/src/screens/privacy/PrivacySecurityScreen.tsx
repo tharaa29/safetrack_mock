@@ -94,6 +94,8 @@ export function PrivacySecurityScreen() {
   );
 
   const hasPin = Boolean(snapshot.preferences.vaultPin);
+  const hasBiometric = Boolean(snapshot.preferences.biometricLockEnabled);
+  const isLockConfigured = hasPin || hasBiometric;
   const privateCount = snapshot.incidents.filter((i) => i.isPrivate).length;
 
   const handleSavePin = () => {
@@ -204,9 +206,17 @@ export function PrivacySecurityScreen() {
               App Lock Status
             </Text>
             <StatusBadge
-              label={hasPin ? 'PIN ENABLED' : 'OPTIONAL · OFF'}
-              tone={hasPin ? 'safe' : 'neutral'}
-              icon={hasPin ? 'lock-closed' : 'lock-open-outline'}
+              label={
+                hasPin && hasBiometric
+                  ? 'PIN + BIOMETRIC'
+                  : hasPin
+                    ? 'PIN ENABLED'
+                    : hasBiometric
+                      ? 'BIOMETRIC ON'
+                      : 'OPTIONAL · OFF'
+              }
+              tone={isLockConfigured ? 'safe' : 'neutral'}
+              icon={isLockConfigured ? 'lock-closed' : 'lock-open-outline'}
             />
           </View>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
@@ -243,7 +253,7 @@ export function PrivacySecurityScreen() {
               disabled={pinInput.length !== 4}
               style={{ flex: 1 }}
             />
-            {hasPin ? (
+            {isLockConfigured ? (
               <PrimaryButton
                 label="Lock Now"
                 variant="secondary"

@@ -14,6 +14,8 @@ import resultsPkg from '../.test-build/utils/results.js';
 import reportExportPkg from '../.test-build/utils/reportExport.js';
 import privacyPkg from '../.test-build/utils/privacy.js';
 import remindersPkg from '../.test-build/utils/reminders.js';
+import helpSupportPkg from '../.test-build/data/helpSupportData.js';
+import seedDataPkg from '../.test-build/data/seedData.js';
 
 const {
   formatCoordinates,
@@ -57,12 +59,19 @@ const {
   formatByteSize,
   isValidVaultPin,
   redactSensitiveText,
+  SAFETRACE_STORAGE_KEYS,
 } = privacyPkg;
 const {
   buildSmartReminders,
   DEFAULT_REMINDER_PREFS,
   isRemindersSnoozed,
 } = remindersPkg;
+const {
+  EMERGENCY_HELPLINES,
+  HELP_CATEGORIES,
+  HELP_RESOURCES,
+} = helpSupportPkg;
+const { createSeedSnapshot } = seedDataPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -562,4 +571,81 @@ test('reminders helpers detect snooze and build targeted nudges', () => {
   assert.equal(items.length, 2);
   assert.equal(items[0].id, 'rem_checklist');
   assert.equal(items[1].id, 'rem_records');
+});
+
+test('helpSupportData covers all five support categories with valid helplines', () => {
+  assert.equal(EMERGENCY_HELPLINES.length, 3);
+  assert.deepEqual(
+    EMERGENCY_HELPLINES.map((h) => h.number),
+    ['112', '1930', '1091']
+  );
+
+  assert.equal(HELP_CATEGORIES.length, 5);
+  const ids = new Set();
+  for (const item of HELP_RESOURCES) {
+    assert.ok(!ids.has(item.id), `Duplicate help resource id: ${item.id}`);
+    ids.add(item.id);
+    assert.ok(item.bullets.length >= 2, `Expected bullets for ${item.id}`);
+  }
+  for (const cat of HELP_CATEGORIES) {
+    const count = HELP_RESOURCES.filter((r) => r.category === cat.key).length;
+    assert.ok(count >= 2, `Expected >=2 resources in category ${cat.key}, got ${count}`);
+  }
+});
+
+test('quiz and missing-proof datasets satisfy integrity invariants', () => {
+  assert.equal(QUIZ_QUESTIONS.length, 12);
+  const quizIds = new Set();
+  for (const q of QUIZ_QUESTIONS) {
+    assert.ok(!quizIds.has(q.id), `Duplicate quiz id: ${q.id}`);
+    quizIds.add(q.id);
+    assert.equal(q.options.length, 4);
+    assert.ok(q.correctIndex >= 0 && q.correctIndex < 4);
+    assert.ok(q.explanation.trim().length > 10);
+  }
+
+  assert.equal(MISSING_PROOF_SCENARIOS.length, 5);
+  for (const sc of MISSING_PROOF_SCENARIOS) {
+    const missingCount = sc.candidates.filter((c) => c.isMissing).length;
+    const presentCount = sc.candidates.filter((c) => !c.isMissing).length;
+    assert.ok(missingCount >= 1, `Scenario ${sc.id} needs >=1 missing item`);
+    assert.ok(presentCount >= 1, `Scenario ${sc.id} needs >=1 present item`);
+  }
+});
+
+test('seed snapshot and storage keys support clean local-only privacy lifecycle', () => {
+  const seed = createSeedSnapshot();
+  assert.equal(seed.schemaVersion, 1);
+  assert.equal(seed.preferences.vaultPin, null);
+  assert.equal(seed.preferences.biometricLockEnabled, false);
+  assert.equal(seed.preferences.onboardingCompleted, false);
+  assert.ok(seed.contacts.length >= 2);
+  assert.ok(seed.incidents.length >= 1);
+
+  const keySet = new Set(SAFETRACE_STORAGE_KEYS.map((k) => k.key));
+  assert.equal(keySet.size, SAFETRACE_STORAGE_KEYS.length);
+  assert.equal(keySet.size, 8);
+  assert.ok(keySet.has('@safetrace/state_v1'));
+  assert.ok(keySet.has('@safetrace/reminders_v1'));
+  assert.ok(keySet.has('@safetrace/quiz_stats_v1'));
+  assert.ok(keySet.has('@safetrace/standalone_evidence_checklist_v1'));
+});
+
+test('reportExport escapes script tags and dangerous HTML characters', () => {
+  const seed = createSeedSnapshot();
+  const html = buildStructuredHtmlReport({
+    incidents: [
+      {
+        ...seed.incidents[0],
+        title: '<script>alert("xss")</script>',
+        description: 'Payload <img src=x onerror=alert(1)> & "quote"',
+      },
+    ],
+    profile: seed.profile,
+    includeNotes: false,
+    includeContactDetails: false,
+  });
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /&lt;script&gt;alert\(&quot;xss&quot;\)&lt;\/script&gt;/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
