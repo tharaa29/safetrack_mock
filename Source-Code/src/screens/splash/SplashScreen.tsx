@@ -367,7 +367,7 @@ export function SplashScreen({
                 { color: colors.textMuted, textAlign: 'center', maxWidth: 280 },
               ]}
             >
-              Calm personal safety, live trip check-ins, and private incident logging.
+              Calm support for documenting online harassment and staying protected.
             </Text>
           </Animated.View>
         </View>
