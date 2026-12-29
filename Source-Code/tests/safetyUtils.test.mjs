@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import formatPkg from '../.test-build/utils/format.js';
+import geoPkg from '../.test-build/utils/geo.js';
+import safetyPkg from '../.test-build/utils/safety.js';
+
+const {
+  formatCoordinates,
+  formatCountdownLabel,
+  formatDurationSeconds,
+  getInitials,
+  sanitizePhoneForDial,
+} = formatPkg;
+const {
+  calculateTotalDistanceKm,
+  computeBounds,
+  formatDistance,
+  haversineDistanceKm,
+  projectCoordToCanvas,
+} = geoPkg;
+const {
+  buildIncidentShareText,
+  buildSosBroadcastMessage,
+  deriveOverallSafetyState,
+  filterIncidents,
+} = safetyPkg;
+
+test('format helpers produce clean user-facing labels', () => {
+  assert.equal(getInitials('Aanya Sharma'), 'AS');
+  assert.equal(getInitials('Priya'), 'PR');
+  assert.equal(getInitials('   '), '?');
+  assert.equal(formatDurationSeconds(65), '01:05');
+  assert.equal(formatDurationSeconds(3661), '1:01:01');
+  assert.equal(formatCoordinates(12.9756, 77.6066), '12.9756° N, 77.6066° E');
+  assert.equal(sanitizePhoneForDial('+91 98450-11204'), '+919845011204');
+});
+
+test('countdown label handles future and overdue ETAs', () => {
+  const now = Date.parse('2026-12-29T12:00:00.000Z');
+  assert.equal(formatCountdownLabel('2026-12-29T12:20:00.000Z', now), '20m left');
+  assert.equal(formatCountdownLabel('2026-12-29T11:52:00.000Z', now), 'Overdue by 8m');
+});
+
+test('geo helpers calculate distance and project route points', () => {
+  const d = haversineDistanceKm(12.9756, 77.6066, 12.9772, 77.6326);
+  assert.ok(d > 2.5 && d < 3.2, `Expected ~2.8km, got ${d}`);
+  assert.equal(formatDistance(0.45), '450 m');
+  assert.equal(formatDistance(2.82), '2.82 km');
+
+  const total = calculateTotalDistanceKm([
+    { latitude: 12.9756, longitude: 77.6066 },
+    { latitude: 12.9752, longitude: 77.6114 },
+    { latitude: 12.9772, longitude: 77.6326 },
+  ]);
+  assert.ok(total > 2.5);
+
+  const bounds = computeBounds([
+    { latitude: 12.97, longitude: 77.6 },
+    { latitude: 12.98, longitude: 77.62 },
+  ]);
+  const pt = projectCoordToCanvas(12.975, 77.61, bounds, 300, 200);
+  assert.ok(pt.x > 0 && pt.x < 300);
+  assert.ok(pt.y > 0 && pt.y < 200);
+});
+
+test('deriveOverallSafetyState reflects SOS, overdue, active trip, and safe states', () => {
+  const now = Date.parse('2026-12-29T12:00:00.000Z');
+  const activeTrip = {
+    id: 't1',
+    title: 'Walk Home',
+    origin: 'A',
+    destination: 'B',
+    status: 'active',
+    startedAt: '2026-12-29T11:30:00.000Z',
+    etaAt: '2026-12-29T12:15:00.000Z',
+    completedAt: null,
+    checkInIntervalMinutes: 15,
+    lastCheckInAt: '2026-12-29T11:50:00.000Z',
+    contactIds: [],
+    notes: '',
+    checkpoints: [],
+  };
+
+  assert.equal(deriveOverallSafetyState(null, [], now).state, 'safe');
+  assert.equal(deriveOverallSafetyState(null, [activeTrip], now).state, 'trip_active');
+  assert.equal(
+    deriveOverallSafetyState(
+      null,
+      [{ ...activeTrip, etaAt: '2026-12-29T11:55:00.000Z' }],
+      now
+    ).state,
+    'overdue'
+  );
+  assert.equal(
+    deriveOverallSafetyState(
+      {
+        id: 's1',
+        startedAt: '2026-12-29T11:59:00.000Z',
+        activatedAt: '2026-12-29T11:59:03.000Z',
+        endedAt: null,
+        status: 'active',
+        triggerSource: 'home',
+        latitude: 12.97,
+        longitude: 77.61,
+        locationLabel: 'CMH Road',
+        notifiedContactIds: [],
+        linkedIncidentId: null,
+        sirenEnabled: true,
+      },
+      [activeTrip],
+      now
+    ).state,
+    'sos_active'
+  );
+});
+
+test('filterIncidents and share text builders work accurately', () => {
+  const incidents = [
+    {
+      id: 'i1',
+      title: 'Dark Underpass',
+      category: 'unsafe_area',
+      severity: 'high',
+      status: 'open',
+      description: 'Streetlights out near metro',
+      locationLabel: 'Metro Exit',
+      latitude: 12.9746,
+      longitude: 77.6168,
+      createdAt: '2026-12-29T11:00:00.000Z',
+      updatedAt: '2026-12-29T11:00:00.000Z',
+      isPrivate: false,
+      notifiedContactIds: [],
+      notes: [],
+    },
+    {
+      id: 'i2',
+      title: 'Slippery Curve',
+      category: 'accident',
+      severity: 'low',
+      status: 'resolved',
+      description: 'Wet leaves on park lane',
+      locationLabel: 'Lake Gate',
+      latitude: 12.9781,
+      longitude: 77.6249,
+      createdAt: '2026-12-29T10:00:00.000Z',
+      updatedAt: '2026-12-29T10:10:00.000Z',
+      isPrivate: false,
+      notifiedContactIds: [],
+      notes: [],
+    },
+  ];
+
+  assert.equal(filterIncidents(incidents, { severity: 'high' }).length, 1);
+  assert.equal(filterIncidents(incidents, { status: 'resolved' })[0].id, 'i2');
+  assert.equal(filterIncidents(incidents, { query: 'metro' })[0].id, 'i1');
+
+  const shareText = buildIncidentShareText(incidents[0]);
+  assert.match(shareText, /Dark Underpass/);
+  assert.match(shareText, /Metro Exit/);
+
+  const sosMsg = buildSosBroadcastMessage('Aanya', 'CMH Road', 12.9772, 77.6326);
+  assert.match(sosMsg, /EMERGENCY SOS from Aanya/);
+  assert.match(sosMsg, /maps\.google\.com/);
+});

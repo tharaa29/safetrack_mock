@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SafeTrace",
+    "slug": "safetrace",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.safetrace.app"
+    },
+    "android": {
+      "package": "com.safetrace.app",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
