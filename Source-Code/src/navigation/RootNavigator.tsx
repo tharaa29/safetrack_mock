@@ -14,6 +14,7 @@ import { AwarenessScreen } from '../screens/awareness/AwarenessScreen';
 import { CategoryDetailScreen } from '../screens/categories/CategoryDetailScreen';
 import { CircleScreen } from '../screens/circle/CircleScreen';
 import { ContactDetailScreen } from '../screens/circle/ContactDetailScreen';
+import { EvidenceGuideScreen } from '../screens/evidence/EvidenceGuideScreen';
 import { GuidesScreen } from '../screens/guides/GuidesScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen';
@@ -156,6 +157,7 @@ export function RootNavigator() {
             <RootStack.Screen name="Search" component={SearchScreen} />
             <RootStack.Screen name="Awareness" component={AwarenessScreen} />
             <RootStack.Screen name="Rights" component={RightsScreen} />
+            <RootStack.Screen name="EvidenceGuide" component={EvidenceGuideScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

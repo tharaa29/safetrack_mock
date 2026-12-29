@@ -390,6 +390,8 @@ export function HomeScreen() {
                 onPress={() => {
                   if (category.id === 'know_your_rights') {
                     navigation.navigate('Rights');
+                  } else if (category.id === 'evidence_preservation') {
+                    navigation.navigate('EvidenceGuide');
                   } else {
                     navigation.navigate('CategoryDetail', { categoryId: category.id });
                   }
