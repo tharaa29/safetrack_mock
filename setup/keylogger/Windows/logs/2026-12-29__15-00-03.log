@@ -11,3 +11,6 @@ git_add_.[CAPSLOCK]P[CAPSLOCK]rompt_20[RSHIFT];[BACKSPACE][RSHIFT];[BACKSPACE][B
 [BACKSPACE][BACKSPACE][BACKSPACE],_and_give_apk_file[RSHIFT]
 [RSHIFT]
 
+git_commit_-m_[RSHIFT]'implemented_[CAPSLOCK]H[CAPSLOCK]elp_and_[CAPSLOCK]S[CAPSLOCK]upport_[CAPSLOCK]S[CAPSLOCK]ection[RSHIFT]'
+git_push
+git_add_[BACKSPACE]_.
