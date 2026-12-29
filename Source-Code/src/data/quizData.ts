@@ -202,28 +202,69 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
+export interface TopicScoreBreakdown {
+  topic: QuizTopic;
+  correct: number;
+  incorrect: number;
+  total: number;
+  percent: number;
+}
+
 export interface QuizScoreResult {
   correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
   totalCount: number;
   percent: number;
   headline: string;
   message: string;
+  topicBreakdown: TopicScoreBreakdown[];
 }
 
 export function calculateQuizScore(
-  questions: Pick<QuizQuestion, 'id' | 'correctIndex'>[],
+  questions: Array<Pick<QuizQuestion, 'id' | 'correctIndex'> & Partial<Pick<QuizQuestion, 'topic'>>>,
   answers: Record<string, number>
 ): QuizScoreResult {
   const totalCount = questions.length;
   let correctCount = 0;
+  let incorrectCount = 0;
+  let unansweredCount = 0;
+
+  const topicMap = new Map<QuizTopic, { correct: number; incorrect: number; total: number }>();
 
   for (const q of questions) {
-    if (answers[q.id] === q.correctIndex) {
+    const picked = answers[q.id];
+    const isAnswered = picked !== undefined;
+    const isCorrect = isAnswered && picked === q.correctIndex;
+
+    if (!isAnswered) {
+      unansweredCount += 1;
+    } else if (isCorrect) {
       correctCount += 1;
+    } else {
+      incorrectCount += 1;
+    }
+
+    if (q.topic) {
+      const entry = topicMap.get(q.topic) ?? { correct: 0, incorrect: 0, total: 0 };
+      entry.total += 1;
+      if (isCorrect) entry.correct += 1;
+      else if (isAnswered) entry.incorrect += 1;
+      topicMap.set(q.topic, entry);
     }
   }
 
   const percent = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+  const topicBreakdown: TopicScoreBreakdown[] = Array.from(topicMap.entries()).map(
+    ([topic, data]) => ({
+      topic,
+      correct: data.correct,
+      incorrect: data.incorrect,
+      total: data.total,
+      percent: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0,
+    })
+  );
 
   let headline = 'Strong Start!';
   let message =
@@ -243,5 +284,14 @@ export function calculateQuizScore(
       'You know many key safety habits. A quick review of the explanations will sharpen the rest.';
   }
 
-  return { correctCount, totalCount, percent, headline, message };
+  return {
+    correctCount,
+    incorrectCount,
+    unansweredCount,
+    totalCount,
+    percent,
+    headline,
+    message,
+    topicBreakdown,
+  };
 }

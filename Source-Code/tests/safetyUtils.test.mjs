@@ -285,8 +285,11 @@ test('calculateQuizScore computes accuracy and supportive tier copy', () => {
   };
   const half = calculateQuizScore(sampleQs, halfAnswers);
   assert.equal(half.correctCount, 2);
+  assert.equal(half.incorrectCount, 2);
+  assert.equal(half.unansweredCount, 0);
   assert.equal(half.percent, 50);
   assert.equal(half.headline, 'Good Progress!');
+  assert.ok(half.topicBreakdown.length >= 1);
 });
 
 test('evaluateMissingProofSelection scores hits, misses, and false positives', () => {

@@ -481,7 +481,62 @@ export function QuizScreen() {
             <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center' }]}>
               {result.message}
             </Text>
+
+            {/* Correct / Incorrect / Percentage Summary Pills */}
+            <View style={styles.statsRow}>
+              <View style={[styles.statPill, { backgroundColor: colors.surface }]}>
+                <Text style={[typography.heading, typography.tabular, { color: colors.safe }]}>
+                  {result.correctCount}
+                </Text>
+                <Text style={[typography.micro, { color: colors.textMuted }]}>CORRECT</Text>
+              </View>
+              <View style={[styles.statPill, { backgroundColor: colors.surface }]}>
+                <Text style={[typography.heading, typography.tabular, { color: colors.danger }]}>
+                  {result.incorrectCount}
+                </Text>
+                <Text style={[typography.micro, { color: colors.textMuted }]}>INCORRECT</Text>
+              </View>
+              <View style={[styles.statPill, { backgroundColor: colors.surface }]}>
+                <Text style={[typography.heading, typography.tabular, { color: colors.primary }]}>
+                  {result.percent}%
+                </Text>
+                <Text style={[typography.micro, { color: colors.textMuted }]}>PERCENT</Text>
+              </View>
+            </View>
           </SurfaceCard>
+
+          {/* Topic Breakdown Bars */}
+          {result.topicBreakdown.length > 0 ? (
+            <View style={styles.sectionBlock}>
+              <SectionHeader title="Score by Topic" />
+              <SurfaceCard padding="lg">
+                {result.topicBreakdown.map((item) => (
+                  <View key={item.topic} style={styles.topicBarGroup}>
+                    <View style={styles.rowBetween}>
+                      <Text style={[typography.bodyStrong, { color: colors.text }]}>
+                        {item.topic}
+                      </Text>
+                      <Text style={[typography.caption, typography.tabular, { color: colors.textMuted }]}>
+                        {item.correct} right · {item.incorrect} wrong ({item.percent}%)
+                      </Text>
+                    </View>
+                    <View style={[styles.progressTrack, { backgroundColor: colors.surfaceMuted }]}>
+                      <View
+                        style={[
+                          styles.progressFill,
+                          {
+                            width: `${item.correct > 0 ? Math.max(item.percent, 8) : 0}%`,
+                            backgroundColor:
+                              item.percent >= 70 ? colors.safe : colors.primary,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                ))}
+              </SurfaceCard>
+            </View>
+          ) : null}
 
           <View style={styles.sectionBlock}>
             <SectionHeader title="Answer Review" />
@@ -511,8 +566,13 @@ export function QuizScreen() {
                       <Text style={[typography.bodyStrong, { color: colors.text }]}>
                         {q.question}
                       </Text>
-                      <Text style={[typography.caption, { color: colors.textMuted }]}>
-                        Best answer: {q.options[q.correctIndex]}
+                      {!isRight && picked !== undefined ? (
+                        <Text style={[typography.caption, { color: colors.danger }]}>
+                          Your answer: {q.options[picked]}
+                        </Text>
+                      ) : null}
+                      <Text style={[typography.caption, { color: colors.safe }]}>
+                        Correct answer: {q.options[q.correctIndex]}
                       </Text>
                     </View>
                   </View>
@@ -640,6 +700,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
+  },
+  topicBarGroup: {
+    gap: 6,
   },
   actionsStack: {
     gap: spacing.sm,

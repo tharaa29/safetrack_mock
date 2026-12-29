@@ -10,3 +10,8 @@ git_commit_-m_[RSHIFT]'implemented_[CAPSLOCK]I[CAPSLOCK]nteractive_[CAPSLOCK]Q[C
 git_push
 [CAPSLOCK]P[CAPSLOCK]rompt_18[RSHIFT];_[CAPSLOCK]M[CAPSLOCK]ultiple-[CAPSLOCK]C[CAPSLOCK]hoice_[CAPSLOCK]Q[CAPSLOCK]uestions[RSHIFT]
 [CAPSLOCK]A[CAPSLOCK]dd_multiple_[BACKSPACE]-choice_questions_with_answer_selection,_submission,_and_instant_feedback.git_add_.
+git_commit_-m_[RSHIFT]'implemented_[CAPSLOCK]S[CAPSLOCK]pt[BACKSPACE]ot_the_[CAPSLOCK]M[CAPSLOCK]issing_[CAPSLOCK]P[CAPSLOCK]roof_[CAPSLOCK]G[CAPSLOCK]ame[RSHIFT][RSHIFT][RSHIFT][RSHIFT]'
+git_push
+prompt_19[RSHIFT];_[CAPSLOCK]S[CAPSLOCK]core_[CAPSLOCK]C[CAPSLOCK]alculation[RSHIFT]
+[RSHIFT]
+git_add_.
