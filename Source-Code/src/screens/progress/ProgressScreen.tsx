@@ -55,8 +55,8 @@ export function ProgressScreen() {
         title="Progress"
         subtitle="Your safety readiness & documentation overview"
         rightAction={{
-          icon: 'settings-outline',
-          label: 'Open settings',
+          icon: 'person-circle-outline',
+          label: 'Open profile and settings',
           onPress: () => navigation.navigate('Settings'),
         }}
       />

@@ -210,8 +210,8 @@ export function HomeScreen() {
         title="SafeTrace"
         subtitle="Personal Safety & Documentation"
         rightAction={{
-          icon: 'settings-outline',
-          label: 'Open settings',
+          icon: 'person-circle-outline',
+          label: 'Open profile and settings',
           onPress: () => navigation.navigate('Settings'),
         }}
       />
