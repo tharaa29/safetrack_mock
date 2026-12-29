@@ -32,6 +32,7 @@ import { ProgressScreen } from '../screens/progress/ProgressScreen';
 import { QuizScreen } from '../screens/quiz/QuizScreen';
 import { RealExamplesScreen } from '../screens/examples/RealExamplesScreen';
 import { RecordBuilderScreen } from '../screens/builder/RecordBuilderScreen';
+import { ResultsDashboardScreen } from '../screens/results/ResultsDashboardScreen';
 import { RightsScreen } from '../screens/rights/RightsScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
@@ -174,6 +175,7 @@ export function RootNavigator() {
               component={RecordBuilderScreen}
               options={{ presentation: 'modal' }}
             />
+            <RootStack.Screen name="ResultsDashboard" component={ResultsDashboardScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

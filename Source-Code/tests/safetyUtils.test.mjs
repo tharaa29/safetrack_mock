@@ -10,6 +10,7 @@ import quizPkg from '../.test-build/data/quizData.js';
 import missingProofPkg from '../.test-build/data/missingProofData.js';
 import recordBuilderPkg from '../.test-build/utils/recordBuilder.js';
 import checklistPkg from '../.test-build/data/evidenceChecklistData.js';
+import resultsPkg from '../.test-build/utils/results.js';
 
 const {
   formatCoordinates,
@@ -46,6 +47,7 @@ const {
   computeChecklistProgress,
   EVIDENCE_CHECKLIST_SECTIONS,
 } = checklistPkg;
+const { analyzeRecordCompleteness, generateImprovementSuggestions } = resultsPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -398,4 +400,47 @@ test('computeOverallActivityProgress aggregates guide, quiz, game, and checklist
   assert.equal(result.checklistPercent, 100);
   assert.equal(result.evidenceStepsPercent, 50);
   assert.equal(result.overallPercent, 81);
+});
+
+test('results helpers analyze record completeness and suggest improvements', () => {
+  const quality = analyzeRecordCompleteness([
+    {
+      id: 'r1',
+      title: 'Instagram DM Threat',
+      description: 'Received repeated threats from @badactor. Saved screenshot https://instagram.com/badactor offline.',
+      locationLabel: 'Instagram (Online)',
+      notes: [{ id: 'n1', text: 'Reported in app', createdAt: '2026-12-29T10:00:00.000Z' }],
+    },
+    {
+      id: 'r2',
+      title: 'Note',
+      description: 'Short note',
+      locationLabel: '',
+      notes: [],
+    },
+  ]);
+
+  assert.equal(quality.records[0].percent, 100);
+  assert.equal(quality.strongCount, 1);
+  assert.equal(quality.needsDetailCount, 1);
+  assert.ok(quality.averagePercent < 100);
+
+  const suggestions = generateImprovementSuggestions({
+    quizAttempts: 0,
+    quizBestPercent: 0,
+    gamesPlayed: 0,
+    gameBestPercent: 0,
+    awarenessRead: 2,
+    awarenessTotal: 5,
+    platformReviewed: 2,
+    platformTotal: 6,
+    checklistDone: 5,
+    checklistTotal: 15,
+    recordAveragePercent: quality.averagePercent,
+    recordCount: 2,
+    sosContactsCount: 0,
+  });
+
+  assert.ok(suggestions.length > 0 && suggestions.length <= 4);
+  assert.equal(suggestions[0].priority, 'high');
 });

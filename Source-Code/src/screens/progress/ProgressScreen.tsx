@@ -368,7 +368,11 @@ export function ProgressScreen() {
 
       {/* Activity Completion Percentages */}
       <View style={styles.sectionBlock}>
-        <SectionHeader title="Activity Completion" />
+        <SectionHeader
+          title="Activity Completion"
+          actionLabel="Full Results"
+          onActionPress={() => navigation.navigate('ResultsDashboard')}
+        />
         <SurfaceCard padding="lg">
           {activityBars.map((bar, idx) => (
             <Pressable

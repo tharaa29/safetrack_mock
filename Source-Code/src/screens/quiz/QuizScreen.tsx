@@ -589,6 +589,13 @@ export function QuizScreen() {
               onPress={() => startQuiz(selectedTopic)}
             />
             <PrimaryButton
+              label="View Results Dashboard"
+              variant="secondary"
+              icon="analytics-outline"
+              fullWidth
+              onPress={() => navigation.navigate('ResultsDashboard')}
+            />
+            <PrimaryButton
               label="Choose Another Topic"
               variant="secondary"
               icon="options-outline"
