@@ -12,6 +12,8 @@ import type {
   AppPreferences,
   CreateIncidentInput,
   CreateTripInput,
+  IncidentCategory,
+  IncidentSeverity,
   IncidentStatus,
   SafeTraceSnapshot,
   SafeTrip,
@@ -42,6 +44,20 @@ type Action =
   | { type: 'END_TRIP'; payload: { tripId: string; status: 'completed' | 'cancelled' } }
   | { type: 'MARK_OVERDUE_TRIPS'; payload: number }
   | { type: 'CREATE_INCIDENT'; payload: { input: CreateIncidentInput; id: string } }
+  | {
+      type: 'UPDATE_INCIDENT';
+      payload: {
+        incidentId: string;
+        patch: {
+          title: string;
+          category: IncidentCategory;
+          severity: IncidentSeverity;
+          locationLabel: string;
+          description: string;
+          isPrivate: boolean;
+        };
+      };
+    }
   | { type: 'UPDATE_INCIDENT_STATUS'; payload: { incidentId: string; status: IncidentStatus } }
   | { type: 'ADD_INCIDENT_NOTE'; payload: { incidentId: string; text: string } }
   | { type: 'DELETE_INCIDENT'; payload: string }
@@ -467,6 +483,39 @@ function reducer(state: StoreState, action: Action): StoreState {
       };
     }
 
+    case 'UPDATE_INCIDENT': {
+      const { incidentId, patch } = action.payload;
+      return {
+        ...state,
+        snapshot: {
+          ...s,
+          incidents: s.incidents.map((inc) =>
+            inc.id === incidentId
+              ? {
+                  ...inc,
+                  title: patch.title.trim() || inc.title,
+                  category: patch.category,
+                  severity: patch.severity,
+                  locationLabel: patch.locationLabel.trim() || inc.locationLabel,
+                  description: patch.description.trim() || inc.description,
+                  isPrivate: patch.isPrivate,
+                  updatedAt: now,
+                  notes: [
+                    ...inc.notes,
+                    {
+                      id: createId('in'),
+                      text: 'Record details edited by user.',
+                      createdAt: now,
+                    },
+                  ],
+                }
+              : inc
+          ),
+          lastSyncedAt: now,
+        },
+      };
+    }
+
     case 'UPDATE_INCIDENT_STATUS': {
       const { incidentId, status } = action.payload;
       return {
@@ -747,6 +796,17 @@ interface SafeTraceContextValue {
   extendTripEta: (tripId: string, extraMinutes: number) => void;
   endTrip: (tripId: string, status: 'completed' | 'cancelled') => void;
   createIncident: (input: CreateIncidentInput) => string;
+  updateIncident: (
+    incidentId: string,
+    patch: {
+      title: string;
+      category: IncidentCategory;
+      severity: IncidentSeverity;
+      locationLabel: string;
+      description: string;
+      isPrivate: boolean;
+    }
+  ) => void;
   updateIncidentStatus: (incidentId: string, status: IncidentStatus) => void;
   addIncidentNote: (incidentId: string, text: string) => void;
   deleteIncident: (incidentId: string) => void;
@@ -904,6 +964,10 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
         triggerHaptic(input.severity === 'critical' || input.severity === 'high' ? 'warning' : 'success');
         dispatch({ type: 'CREATE_INCIDENT', payload: { input, id } });
         return id;
+      },
+      updateIncident: (incidentId, patch) => {
+        triggerHaptic('success');
+        dispatch({ type: 'UPDATE_INCIDENT', payload: { incidentId, patch } });
       },
       updateIncidentStatus: (incidentId, status) =>
         dispatch({ type: 'UPDATE_INCIDENT_STATUS', payload: { incidentId, status } }),
