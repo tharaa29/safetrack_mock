@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
@@ -25,7 +25,7 @@ import { TraceScreen } from '../screens/trace/TraceScreen';
 import { StartTripScreen } from '../screens/trips/StartTripScreen';
 import { TripDetailScreen } from '../screens/trips/TripDetailScreen';
 import { TripsScreen } from '../screens/trips/TripsScreen';
-import { cardShadow, radius, typography } from '../theme';
+import { cardShadow, radius } from '../theme';
 import type {
   MainTabParamList,
   OnboardingStackParamList,
@@ -130,14 +130,7 @@ export function RootNavigator() {
   const { colors, isDark } = useTheme();
 
   if (!hydrated) {
-    return (
-      <View style={[styles.loading, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[typography.bodyStrong, { color: colors.textSecondary }]}>
-          Loading SafeTrace…
-        </Text>
-      </View>
-    );
+    return null;
   }
 
   const baseTheme = isDark ? DarkTheme : DefaultTheme;
@@ -193,12 +186,6 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
   tabIconPill: {
     width: 48,
     height: 30,

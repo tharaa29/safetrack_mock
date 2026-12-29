@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PrimaryButton } from '../../components/PrimaryButton';
+import { SafeTraceLogo } from '../../components/SafeTraceLogo';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StatusBadge } from '../../components/StatusBadge';
 import { SurfaceCard } from '../../components/SurfaceCard';
@@ -39,10 +40,8 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
     <ScreenContainer edges={['top', 'bottom', 'left', 'right']} contentStyle={styles.content}>
       <View style={styles.top}>
         <StatusBadge label="OFFLINE-FIRST PRIVACY" tone="primary" icon="lock-closed" />
-        <View style={[styles.logoHalo, { backgroundColor: colors.primarySoft }]}>
-          <View style={[styles.logoCircle, { backgroundColor: colors.surface }]}>
-            <Ionicons name="shield-checkmark" size={44} color={colors.primary} />
-          </View>
+        <View style={styles.logoWrap}>
+          <SafeTraceLogo size={106} />
         </View>
         <Text style={[typography.hero, { color: colors.text, textAlign: 'center' }]}>
           Welcome to SafeTrace
@@ -102,20 +101,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingTop: spacing.xl,
   },
-  logoHalo: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoWrap: {
     marginTop: spacing.sm,
-  },
-  logoCircle: {
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   pillars: {
     gap: spacing.md,
