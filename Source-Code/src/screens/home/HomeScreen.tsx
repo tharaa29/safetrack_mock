@@ -370,6 +370,28 @@ export function HomeScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.primary} />
       </SurfaceCard>
 
+      {/* Interactive Safety Quiz Banner */}
+      <SurfaceCard
+        tone="safe"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('Quiz')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.awarenessIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="help-circle-outline" size={22} color={colors.safe} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Interactive Safety Quiz
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            10 quick questions on harassment, digital safety, evidence & awareness.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.safe} />
+      </SurfaceCard>
+
       {/* Explore Categories Strip */}
       <View style={styles.sectionBlock}>
         <SectionHeader

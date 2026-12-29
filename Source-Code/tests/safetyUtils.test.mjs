@@ -6,6 +6,7 @@ import geoPkg from '../.test-build/utils/geo.js';
 import safetyPkg from '../.test-build/utils/safety.js';
 import dashboardPkg from '../.test-build/utils/dashboard.js';
 import searchPkg from '../.test-build/utils/search.js';
+import quizPkg from '../.test-build/data/quizData.js';
 
 const {
   formatCoordinates,
@@ -33,6 +34,7 @@ const {
   getTimeGreeting,
 } = dashboardPkg;
 const { searchCatalog } = searchPkg;
+const { calculateQuizScore, QUIZ_QUESTIONS } = quizPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -263,4 +265,24 @@ test('searchCatalog filters by type and ranks matching queries', () => {
   assert.equal(searchCatalog(sampleItems, { query: 'template dm' })[0].id, '2');
   assert.equal(searchCatalog(sampleItems, { query: 'helpline', type: 'resource' })[0].id, '3');
   assert.equal(searchCatalog(sampleItems, { query: 'nonexistentterm' }).length, 0);
+});
+
+test('calculateQuizScore computes accuracy and supportive tier copy', () => {
+  const sampleQs = QUIZ_QUESTIONS.slice(0, 4);
+  const perfectAnswers = Object.fromEntries(sampleQs.map((q) => [q.id, q.correctIndex]));
+  const perfect = calculateQuizScore(sampleQs, perfectAnswers);
+  assert.equal(perfect.correctCount, 4);
+  assert.equal(perfect.percent, 100);
+  assert.equal(perfect.headline, 'Safety Champion!');
+
+  const halfAnswers = {
+    [sampleQs[0].id]: sampleQs[0].correctIndex,
+    [sampleQs[1].id]: sampleQs[1].correctIndex,
+    [sampleQs[2].id]: (sampleQs[2].correctIndex + 1) % 4,
+    [sampleQs[3].id]: (sampleQs[3].correctIndex + 1) % 4,
+  };
+  const half = calculateQuizScore(sampleQs, halfAnswers);
+  assert.equal(half.correctCount, 2);
+  assert.equal(half.percent, 50);
+  assert.equal(half.headline, 'Good Progress!');
 });

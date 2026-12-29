@@ -27,6 +27,7 @@ import { OnboardingPrivacyScreen } from '../screens/onboarding/OnboardingPrivacy
 import { OnboardingWelcomeScreen } from '../screens/onboarding/OnboardingWelcomeScreen';
 import { PlatformGuidesScreen } from '../screens/platforms/PlatformGuidesScreen';
 import { ProgressScreen } from '../screens/progress/ProgressScreen';
+import { QuizScreen } from '../screens/quiz/QuizScreen';
 import { RealExamplesScreen } from '../screens/examples/RealExamplesScreen';
 import { RightsScreen } from '../screens/rights/RightsScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
@@ -162,6 +163,7 @@ export function RootNavigator() {
             <RootStack.Screen name="EvidenceGuide" component={EvidenceGuideScreen} />
             <RootStack.Screen name="PlatformGuides" component={PlatformGuidesScreen} />
             <RootStack.Screen name="RealExamples" component={RealExamplesScreen} />
+            <RootStack.Screen name="Quiz" component={QuizScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

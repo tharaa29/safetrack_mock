@@ -248,6 +248,19 @@ export function ProgressScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </SurfaceCard>
+
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('Quiz')} style={styles.toolRow}>
+            <View style={[styles.toolIcon, { backgroundColor: colors.warningSoft }]}>
+              <Ionicons name="help-circle-outline" size={22} color={colors.warning} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Interactive Safety Quiz</Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                Check your digital safety & evidence skills
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </SurfaceCard>
         </View>
       </View>
     </ScreenContainer>
