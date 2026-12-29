@@ -42,8 +42,8 @@ export function IncidentsScreen() {
   return (
     <ScreenContainer>
       <AppHeader
-        title="Incident Log"
-        subtitle={`${snapshot.incidents.length} saved trace report(s)`}
+        title="Activity"
+        subtitle={`${snapshot.incidents.length} documented event(s)`}
         rightAction={{
           icon: 'add',
           label: 'Log new incident',

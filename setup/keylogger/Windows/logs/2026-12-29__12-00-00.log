@@ -22,3 +22,7 @@ git_commit_-,[BACKSPACE]m_[RSHIFT]'implemented_[CAPSLOCK]W[CAPSLOCK]elcome_[CAPS
 git_push
 [CAPSLOCK]P[CAPSLOCK]rompt_6[RSHIFT];_[CAPSLOCK]H[CAPSLOCK]ome_[CAPSLOCK]D[CAPSLOCK]ashboard[RSHIFT]
 [CAPSLOCK]B[CAPSLOCK]i[BACKSPACE]uild_a_home_dashboard_displaying_welcome_messages,_featured_topics,_recent_activities,_quick_actions,_and_progress.gir[BACKSPACE]t_add_.
+git_commit_-m_[RSHIFT]'implemented_[CAPSLOCK]U[CAPSLOCK]ser_[CAPSLOCK]O[CAPSLOCK]nboarding[RSHIFT]'
+git_push
+[CAPSLOCK]P[CAPSLOCK]rompt_7[RSHIFT];_[CAPSLOCK]B[CAPSLOCK]ottom_[CAPSLOCK]N[CAPSLOCK]avigation[RSHIFT]
+[CAPSLOCK]I[CAPSLOCK]mplement_four_functional_navigation_tabs[RSHIFT];_[CAPSLOCK]D[CAPSLOCK]iscover,_[CAPSLOCK]G[CAPSLOCK]uided[BACKSPACE]s,[CAPSLOCK]A[CAPSLOCK]ctivity,_and_[CAPSLOCK]P[CAPSLOCK]rogress.gir[BACKSPACE]t_add_.

@@ -67,6 +67,11 @@ export function TraceScreen() {
       <AppHeader
         title="Live Trace"
         subtitle={`${snapshot.tracePoints.length} breadcrumb pins recorded`}
+        leftAction={
+          navigation.canGoBack()
+            ? { icon: 'arrow-back', label: 'Back', onPress: () => navigation.goBack() }
+            : undefined
+        }
         rightAction={{
           icon: snapshot.isTrackingLive ? 'pause-circle-outline' : 'play-circle-outline',
           label: snapshot.isTrackingLive ? 'Pause tracking' : 'Resume tracking',

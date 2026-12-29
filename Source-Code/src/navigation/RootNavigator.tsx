@@ -12,6 +12,7 @@ import { useSafeTrace } from '../context/SafeTraceContext';
 import { useTheme } from '../context/ThemeContext';
 import { CircleScreen } from '../screens/circle/CircleScreen';
 import { ContactDetailScreen } from '../screens/circle/ContactDetailScreen';
+import { GuidesScreen } from '../screens/guides/GuidesScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen';
 import { IncidentsScreen } from '../screens/incidents/IncidentsScreen';
@@ -21,6 +22,7 @@ import { OnboardingFeaturesScreen } from '../screens/onboarding/OnboardingFeatur
 import { OnboardingPermissionsScreen } from '../screens/onboarding/OnboardingPermissionsScreen';
 import { OnboardingPrivacyScreen } from '../screens/onboarding/OnboardingPrivacyScreen';
 import { OnboardingWelcomeScreen } from '../screens/onboarding/OnboardingWelcomeScreen';
+import { ProgressScreen } from '../screens/progress/ProgressScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { SOSActiveScreen } from '../screens/sos/SOSActiveScreen';
 import { TraceScreen } from '../screens/trace/TraceScreen';
@@ -52,7 +54,7 @@ function OnboardingNavigator() {
 
 function MainTabNavigator() {
   const { colors, isDark } = useTheme();
-  const { openIncidentsCount, activeTrip } = useSafeTrace();
+  const { openIncidentsCount } = useSafeTrace();
 
   return (
     <MainTab.Navigator
@@ -72,7 +74,7 @@ function MainTabNavigator() {
           !isDark ? cardShadow(colors.shadow, 'medium') : null,
         ],
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 11.5,
           fontWeight: '600',
           marginTop: 2,
         },
@@ -84,11 +86,10 @@ function MainTabNavigator() {
         },
         tabBarIcon: ({ color, size, focused }) => {
           const iconMap: Record<keyof MainTabParamList, keyof typeof Ionicons.glyphMap> = {
-            HomeTab: focused ? 'shield-checkmark' : 'shield-checkmark-outline',
-            TraceTab: focused ? 'navigate-circle' : 'navigate-circle-outline',
-            TripsTab: focused ? 'time' : 'time-outline',
-            CircleTab: focused ? 'people' : 'people-outline',
-            LogTab: focused ? 'document-text' : 'document-text-outline',
+            DiscoverTab: focused ? 'compass' : 'compass-outline',
+            GuidesTab: focused ? 'book' : 'book-outline',
+            ActivityTab: focused ? 'pulse' : 'pulse-outline',
+            ProgressTab: focused ? 'stats-chart' : 'stats-chart-outline',
           };
           return (
             <View
@@ -103,28 +104,17 @@ function MainTabNavigator() {
         },
       })}
     >
-      <MainTab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Home' }} />
-      <MainTab.Screen name="TraceTab" component={TraceScreen} options={{ title: 'Trace' }} />
+      <MainTab.Screen name="DiscoverTab" component={HomeScreen} options={{ title: 'Discover' }} />
+      <MainTab.Screen name="GuidesTab" component={GuidesScreen} options={{ title: 'Guides' }} />
       <MainTab.Screen
-        name="TripsTab"
-        component={TripsScreen}
-        options={{
-          title: 'Trips',
-          tabBarBadge: activeTrip ? '•' : undefined,
-          tabBarBadgeStyle: activeTrip
-            ? { backgroundColor: colors.primary, color: colors.textInverse, fontSize: 10 }
-            : undefined,
-        }}
-      />
-      <MainTab.Screen name="CircleTab" component={CircleScreen} options={{ title: 'Circle' }} />
-      <MainTab.Screen
-        name="LogTab"
+        name="ActivityTab"
         component={IncidentsScreen}
         options={{
-          title: 'Log',
+          title: 'Activity',
           tabBarBadge: openIncidentsCount > 0 ? openIncidentsCount : undefined,
         }}
       />
+      <MainTab.Screen name="ProgressTab" component={ProgressScreen} options={{ title: 'Progress' }} />
     </MainTab.Navigator>
   );
 }
@@ -159,6 +149,9 @@ export function RootNavigator() {
         ) : (
           <>
             <RootStack.Screen name="MainTabs" component={MainTabNavigator} />
+            <RootStack.Screen name="Trace" component={TraceScreen} />
+            <RootStack.Screen name="Trips" component={TripsScreen} />
+            <RootStack.Screen name="Circle" component={CircleScreen} />
             <RootStack.Screen
               name="SOSActive"
               component={SOSActiveScreen}

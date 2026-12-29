@@ -32,6 +32,11 @@ export function TripsScreen() {
       <AppHeader
         title="SafeTrips"
         subtitle="Timed journeys with check-in protection"
+        leftAction={
+          navigation.canGoBack()
+            ? { icon: 'arrow-back', label: 'Back', onPress: () => navigation.goBack() }
+            : undefined
+        }
         rightAction={{
           icon: 'add',
           label: 'Start a new trip',

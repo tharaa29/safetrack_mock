@@ -42,7 +42,7 @@ import {
 import { buildSosBroadcastMessage } from '../../utils/safety';
 
 type Nav = CompositeNavigationProp<
-  BottomTabNavigationProp<MainTabParamList, 'HomeTab'>,
+  BottomTabNavigationProp<MainTabParamList, 'DiscoverTab'>,
   NativeStackNavigationProp<RootStackParamList>
 >;
 
@@ -151,9 +151,9 @@ export function HomeScreen() {
     } else if (target === 'Settings') {
       navigation.navigate('Settings');
     } else if (target === 'CircleTab') {
-      navigation.navigate('CircleTab');
+      navigation.navigate('Circle');
     } else {
-      navigation.navigate('LogTab');
+      navigation.navigate('ActivityTab');
     }
   };
 
@@ -247,7 +247,7 @@ export function HomeScreen() {
       </SurfaceCard>
 
       {/* Progress Tracker Card */}
-      <SurfaceCard padding="lg">
+      <SurfaceCard padding="lg" onPress={() => navigation.navigate('ProgressTab')}>
         <View style={styles.bannerTop}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[typography.heading, { color: colors.text }]}>Safety Progress</Text>
@@ -329,8 +329,8 @@ export function HomeScreen() {
       <View style={styles.sectionBlock}>
         <SectionHeader
           title="Featured Topics"
-          actionLabel="Guides"
-          onActionPress={() => setSelectedTopic(FEATURED_TOPICS[0])}
+          actionLabel="All Guides"
+          onActionPress={() => navigation.navigate('GuidesTab')}
         />
         <ScrollView
           horizontal
@@ -404,7 +404,7 @@ export function HomeScreen() {
               label="View Trace"
               variant="secondary"
               icon="map-outline"
-              onPress={() => navigation.navigate('TraceTab')}
+              onPress={() => navigation.navigate('Trace')}
               style={{ flex: 1 }}
             />
           </View>
@@ -415,8 +415,8 @@ export function HomeScreen() {
       <View style={styles.sectionBlock}>
         <SectionHeader
           title="Recent Activities"
-          actionLabel="View Log"
-          onActionPress={() => navigation.navigate('LogTab')}
+          actionLabel="View Activity"
+          onActionPress={() => navigation.navigate('ActivityTab')}
         />
         <SurfaceCard padding="md">
           {activities.length === 0 ? (
@@ -440,7 +440,7 @@ export function HomeScreen() {
                 } else if (item.kind === 'trip' && item.targetId) {
                   navigation.navigate('TripDetail', { tripId: item.targetId });
                 } else {
-                  navigation.navigate('TraceTab');
+                  navigation.navigate('Trace');
                 }
               };
 
@@ -490,7 +490,7 @@ export function HomeScreen() {
         <SectionHeader
           title="Trusted Circle"
           actionLabel="Manage"
-          onActionPress={() => navigation.navigate('CircleTab')}
+          onActionPress={() => navigation.navigate('Circle')}
         />
         <SurfaceCard>
           {topContacts.map((contact, idx) => (

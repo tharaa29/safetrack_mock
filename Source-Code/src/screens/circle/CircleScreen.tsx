@@ -65,6 +65,11 @@ export function CircleScreen() {
       <AppHeader
         title="Safety Circle"
         subtitle={`${sosCount} active for SOS broadcast`}
+        leftAction={
+          navigation.canGoBack()
+            ? { icon: 'arrow-back', label: 'Back', onPress: () => navigation.goBack() }
+            : undefined
+        }
         rightAction={{
           icon: 'person-add-outline',
           label: 'Add emergency contact',

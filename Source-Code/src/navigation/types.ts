@@ -10,16 +10,18 @@ export type OnboardingStackParamList = {
 };
 
 export type MainTabParamList = {
-  HomeTab: undefined;
-  TraceTab: undefined;
-  TripsTab: undefined;
-  CircleTab: undefined;
-  LogTab: undefined;
+  DiscoverTab: undefined;
+  GuidesTab: undefined;
+  ActivityTab: undefined;
+  ProgressTab: undefined;
 };
 
 export type RootStackParamList = {
   Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
+  Trace: undefined;
+  Trips: undefined;
+  Circle: undefined;
   SOSActive: { source: SOSTriggerSource } | undefined;
   StartTrip: undefined;
   TripDetail: { tripId: string };
