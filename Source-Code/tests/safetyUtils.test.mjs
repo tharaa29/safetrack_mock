@@ -4,6 +4,7 @@ import test from 'node:test';
 import formatPkg from '../.test-build/utils/format.js';
 import geoPkg from '../.test-build/utils/geo.js';
 import safetyPkg from '../.test-build/utils/safety.js';
+import dashboardPkg from '../.test-build/utils/dashboard.js';
 
 const {
   formatCoordinates,
@@ -25,6 +26,11 @@ const {
   deriveOverallSafetyState,
   filterIncidents,
 } = safetyPkg;
+const {
+  buildRecentActivities,
+  computeSafetyProgress,
+  getTimeGreeting,
+} = dashboardPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -162,4 +168,58 @@ test('filterIncidents and share text builders work accurately', () => {
   const sosMsg = buildSosBroadcastMessage('Aanya', 'CMH Road', 12.9772, 77.6326);
   assert.match(sosMsg, /EMERGENCY SOS from Aanya/);
   assert.match(sosMsg, /maps\.google\.com/);
+});
+
+test('dashboard helpers compute greeting, progress, and recent activities', () => {
+  assert.equal(getTimeGreeting(9), 'Good morning');
+  assert.equal(getTimeGreeting(14), 'Good afternoon');
+  assert.equal(getTimeGreeting(19), 'Good evening');
+  assert.equal(getTimeGreeting(23), 'Wishing you a calm night');
+
+  const snapshot = {
+    profile: { fullName: 'Aanya Sharma', bloodGroup: 'O+' },
+    contacts: [{ id: 'c1', priority: 'primary', receiveSosAlerts: true }],
+    incidents: [
+      {
+        id: 'inc1',
+        title: 'DM Harassment',
+        category: 'harassment',
+        severity: 'high',
+        status: 'resolved',
+        locationLabel: 'Online',
+        createdAt: '2026-12-29T10:00:00.000Z',
+        updatedAt: '2026-12-29T11:30:00.000Z',
+      },
+    ],
+    trips: [
+      {
+        id: 't1',
+        title: 'Evening Walk',
+        destination: 'Home',
+        status: 'completed',
+        startedAt: '2026-12-29T09:00:00.000Z',
+        lastCheckInAt: '2026-12-29T09:40:00.000Z',
+        completedAt: '2026-12-29T09:45:00.000Z',
+      },
+    ],
+    tracePoints: [
+      {
+        id: 'tp1',
+        label: 'Safe Check-In',
+        kind: 'checkpoint',
+        timestamp: '2026-12-29T11:45:00.000Z',
+      },
+    ],
+  };
+
+  const progress = computeSafetyProgress(snapshot);
+  assert.equal(progress.completedCount, 5);
+  assert.equal(progress.percent, 100);
+  assert.equal(progress.resolvedIncidentsCount, 1);
+
+  const activities = buildRecentActivities(snapshot, 3);
+  assert.equal(activities.length, 3);
+  assert.equal(activities[0].kind, 'trace');
+  assert.equal(activities[1].kind, 'incident');
+  assert.equal(activities[2].kind, 'trip');
 });

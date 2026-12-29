@@ -18,3 +18,7 @@ git_push
 [CAPSLOCK]P[CAPSLOCK]rompt_5[RSHIFT];[RSHIFT]
 [CAPSLOCK]U[CAPSLOCK]ser_[CAPSLOCK]O[CAPSLOCK]nboae[BACKSPACE]rding[RSHIFT]
 [CAPSLOCK]D[CAPSLOCK]evelope_onboarding_screens_explaining_the_app's_purpose,_features,_privacy,_how_++[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]and_how_to_get_started.[BACKSPACE]git_add_.
+git_commit_-,[BACKSPACE]m_[RSHIFT]'implemented_[CAPSLOCK]W[CAPSLOCK]elcome_[CAPSLOCK]S[CAPSLOCK]creen[RSHIFT]'
+git_push
+[CAPSLOCK]P[CAPSLOCK]rompt_6[RSHIFT];_[CAPSLOCK]H[CAPSLOCK]ome_[CAPSLOCK]D[CAPSLOCK]ashboard[RSHIFT]
+[CAPSLOCK]B[CAPSLOCK]i[BACKSPACE]uild_a_home_dashboard_displaying_welcome_messages,_featured_topics,_recent_activities,_quick_actions,_and_progress.gir[BACKSPACE]t_add_.
