@@ -394,6 +394,8 @@ export function HomeScreen() {
                     navigation.navigate('EvidenceGuide');
                   } else if (category.id === 'platform_reporting') {
                     navigation.navigate('PlatformGuides');
+                  } else if (category.id === 'real_examples') {
+                    navigation.navigate('RealExamples');
                   } else {
                     navigation.navigate('CategoryDetail', { categoryId: category.id });
                   }

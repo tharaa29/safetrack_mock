@@ -25,6 +25,7 @@ export type RootStackParamList = {
   Rights: undefined;
   EvidenceGuide: undefined;
   PlatformGuides: undefined;
+  RealExamples: undefined;
   CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;
