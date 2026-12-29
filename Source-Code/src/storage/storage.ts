@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createSeedSnapshot } from '../data/seedData';
 import type { SafeTraceSnapshot } from '../types/safetrace';
+import { SAFETRACE_STORAGE_KEYS } from '../utils/privacy';
 
 const STORAGE_KEY = '@safetrace/state_v1';
 
@@ -48,7 +49,7 @@ export async function saveSafeTraceSnapshot(snapshot: SafeTraceSnapshot): Promis
 
 export async function clearSafeTraceSnapshot(): Promise<void> {
   try {
-    await AsyncStorage.removeItem(STORAGE_KEY);
+    await AsyncStorage.multiRemove(SAFETRACE_STORAGE_KEYS.map((item) => item.key));
   } catch {
     // Ignore storage clear errors gracefully.
   }

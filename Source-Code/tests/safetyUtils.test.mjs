@@ -12,6 +12,7 @@ import recordBuilderPkg from '../.test-build/utils/recordBuilder.js';
 import checklistPkg from '../.test-build/data/evidenceChecklistData.js';
 import resultsPkg from '../.test-build/utils/results.js';
 import reportExportPkg from '../.test-build/utils/reportExport.js';
+import privacyPkg from '../.test-build/utils/privacy.js';
 
 const {
   formatCoordinates,
@@ -50,6 +51,12 @@ const {
 } = checklistPkg;
 const { analyzeRecordCompleteness, generateImprovementSuggestions } = resultsPkg;
 const { buildStructuredHtmlReport, buildStructuredTextReport } = reportExportPkg;
+const {
+  computeLocalStorageAudit,
+  formatByteSize,
+  isValidVaultPin,
+  redactSensitiveText,
+} = privacyPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -495,4 +502,29 @@ test('reportExport generates clean text and escaped HTML reports', () => {
   assert.match(htmlOut, /DM &lt;Threat&gt; &amp; Harassment/);
   assert.doesNotMatch(htmlOut, /\+91 98450 00000/);
   assert.doesNotMatch(htmlOut, /Screenshot saved/);
+});
+
+test('privacy helpers audit local storage, validate PINs, and redact sensitive text', () => {
+  assert.equal(formatByteSize(0), '0 B');
+  assert.equal(formatByteSize(512), '512 B');
+  assert.equal(formatByteSize(2048), '2.0 KB');
+
+  assert.equal(isValidVaultPin('1234'), true);
+  assert.equal(isValidVaultPin('12a4'), false);
+  assert.equal(isValidVaultPin('123'), false);
+
+  const redacted = redactSensitiveText(
+    'Reach me at user@example.com or +91 98450 11204 today.'
+  );
+  assert.match(redacted, /\[redacted-email\]/);
+  assert.match(redacted, /\[redacted-phone\]/);
+  assert.doesNotMatch(redacted, /user@example\.com/);
+
+  const audit = computeLocalStorageAudit([
+    ['@safetrace/state_v1', 'a'.repeat(1024)],
+    ['@safetrace/quiz_stats_v1', '{}'],
+  ]);
+  assert.equal(audit.populatedKeyCount, 2);
+  assert.equal(audit.totalBytes, 1026);
+  assert.equal(audit.formattedTotal, '1.0 KB');
 });

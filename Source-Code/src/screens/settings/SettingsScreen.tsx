@@ -470,6 +470,12 @@ export function SettingsScreen() {
 
           <View style={styles.buttonStack}>
             <PrimaryButton
+              label="Privacy & Security Center (Vault PIN)"
+              icon="shield-checkmark-outline"
+              onPress={() => navigation.navigate('PrivacySecurity')}
+              fullWidth
+            />
+            <PrimaryButton
               label="Export Local Backup (JSON)"
               variant="secondary"
               icon="download-outline"

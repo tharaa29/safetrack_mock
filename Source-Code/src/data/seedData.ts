@@ -29,6 +29,7 @@ export function createSeedSnapshot(): SafeTraceSnapshot {
       shareLiveLocationByDefault: true,
       hapticsEnabled: true,
       onboardingCompleted: false,
+      vaultPin: null,
     },
     contacts: [
       {

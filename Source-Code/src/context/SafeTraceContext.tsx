@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import { createSeedSnapshot } from '../data/seedData';
@@ -816,6 +816,9 @@ interface SafeTraceContextValue {
   resolveSos: (outcome: 'resolved' | 'cancelled') => void;
   resetSampleData: () => Promise<void>;
   clearAllData: () => Promise<void>;
+  isVaultLocked: boolean;
+  lockVault: () => void;
+  unlockVault: () => void;
   getExportJson: () => string;
   triggerHaptic: (kind?: 'light' | 'medium' | 'heavy' | 'success' | 'warning') => void;
 }
@@ -827,6 +830,7 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
     hydrated: false,
     snapshot: createSeedSnapshot(),
   });
+  const [isVaultLocked, setIsVaultLocked] = useState(false);
   const simStepRef = useRef(0);
 
   useEffect(() => {
@@ -834,6 +838,9 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
     loadSafeTraceSnapshot().then((loaded) => {
       if (active) {
         dispatch({ type: 'HYDRATE', payload: loaded });
+        if (loaded.preferences.vaultPin) {
+          setIsVaultLocked(true);
+        }
       }
     });
     return () => {
@@ -999,12 +1006,20 @@ export function SafeTraceProvider({ children }: { children: React.ReactNode }) {
       },
       clearAllData: async () => {
         await clearSafeTraceSnapshot();
+        setIsVaultLocked(false);
         dispatch({ type: 'CLEAR_ALL_DATA' });
       },
+      isVaultLocked,
+      lockVault: () => {
+        if (state.snapshot.preferences.vaultPin) {
+          setIsVaultLocked(true);
+        }
+      },
+      unlockVault: () => setIsVaultLocked(false),
       getExportJson: () => exportSnapshotAsJson(state.snapshot),
       triggerHaptic,
     };
-  }, [state.hydrated, state.snapshot, recordCheckpoint, simulateStepForward, triggerHaptic]);
+  }, [state.hydrated, state.snapshot, isVaultLocked, recordCheckpoint, simulateStepForward, triggerHaptic]);
 
   return <SafeTraceContext.Provider value={value}>{children}</SafeTraceContext.Provider>;
 }

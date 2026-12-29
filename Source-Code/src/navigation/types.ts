@@ -32,6 +32,7 @@ export type RootStackParamList = {
   RecordBuilder: undefined;
   ExportReport: { incidentId?: string } | undefined;
   ResultsDashboard: undefined;
+  PrivacySecurity: undefined;
   CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;

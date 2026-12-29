@@ -46,6 +46,7 @@ export interface AppPreferences {
   shareLiveLocationByDefault: boolean;
   hapticsEnabled: boolean;
   onboardingCompleted: boolean;
+  vaultPin?: string | null;
 }
 
 export interface EmergencyContact {
