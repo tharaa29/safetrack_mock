@@ -392,6 +392,8 @@ export function HomeScreen() {
                     navigation.navigate('Rights');
                   } else if (category.id === 'evidence_preservation') {
                     navigation.navigate('EvidenceGuide');
+                  } else if (category.id === 'platform_reporting') {
+                    navigation.navigate('PlatformGuides');
                   } else {
                     navigation.navigate('CategoryDetail', { categoryId: category.id });
                   }

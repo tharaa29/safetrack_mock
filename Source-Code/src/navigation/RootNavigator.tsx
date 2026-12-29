@@ -25,6 +25,7 @@ import { OnboardingFeaturesScreen } from '../screens/onboarding/OnboardingFeatur
 import { OnboardingPermissionsScreen } from '../screens/onboarding/OnboardingPermissionsScreen';
 import { OnboardingPrivacyScreen } from '../screens/onboarding/OnboardingPrivacyScreen';
 import { OnboardingWelcomeScreen } from '../screens/onboarding/OnboardingWelcomeScreen';
+import { PlatformGuidesScreen } from '../screens/platforms/PlatformGuidesScreen';
 import { ProgressScreen } from '../screens/progress/ProgressScreen';
 import { RightsScreen } from '../screens/rights/RightsScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
@@ -158,6 +159,7 @@ export function RootNavigator() {
             <RootStack.Screen name="Awareness" component={AwarenessScreen} />
             <RootStack.Screen name="Rights" component={RightsScreen} />
             <RootStack.Screen name="EvidenceGuide" component={EvidenceGuideScreen} />
+            <RootStack.Screen name="PlatformGuides" component={PlatformGuidesScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />
