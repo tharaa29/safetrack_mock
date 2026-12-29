@@ -1,5 +1,5 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
-import type { SOSTriggerSource } from '../types/safetrace';
+import type { IncidentCategory, SOSTriggerSource } from '../types/safetrace';
 
 export type OnboardingStackParamList = {
   OnboardingWelcome: undefined;
@@ -19,13 +19,21 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
+  Search: undefined;
   Trace: undefined;
   Trips: undefined;
   Circle: undefined;
   SOSActive: { source: SOSTriggerSource } | undefined;
   StartTrip: undefined;
   TripDetail: { tripId: string };
-  ReportIncident: { presetLocation?: string } | undefined;
+  ReportIncident:
+    | {
+        presetLocation?: string;
+        presetTitle?: string;
+        presetDescription?: string;
+        presetCategory?: IncidentCategory;
+      }
+    | undefined;
   IncidentDetail: { incidentId: string };
   ContactDetail: { contactId?: string } | undefined;
   Settings: undefined;

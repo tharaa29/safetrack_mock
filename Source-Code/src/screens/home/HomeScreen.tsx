@@ -216,6 +216,28 @@ export function HomeScreen() {
         }}
       />
 
+      {/* Global Search Trigger */}
+      <Pressable
+        accessibilityRole="search"
+        accessibilityLabel="Search harassment topics, guides, examples, and resources"
+        onPress={() => navigation.navigate('Search')}
+        style={({ pressed }) => [
+          styles.searchTrigger,
+          !isDark && cardShadow(colors.shadow, 'soft'),
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed ? 0.85 : 1,
+          },
+        ]}
+      >
+        <Ionicons name="search" size={18} color={colors.primary} />
+        <Text style={[typography.body, { color: colors.textMuted, flex: 1 }]} numberOfLines={1}>
+          Search topics, guides, examples & resources…
+        </Text>
+        <Ionicons name="arrow-forward-circle-outline" size={18} color={colors.textMuted} />
+      </Pressable>
+
       {/* Welcome & Status Banner */}
       <SurfaceCard tone={statusMeta.cardTone} elevated={false} padding="lg">
         <View style={styles.bannerTop}>
@@ -601,6 +623,15 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   sectionBlock: {
     gap: spacing.md,
+  },
+  searchTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    paddingHorizontal: spacing.lg,
+    minHeight: 48,
   },
   bannerTop: {
     flexDirection: 'row',

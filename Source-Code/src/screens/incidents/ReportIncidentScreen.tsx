@@ -34,13 +34,15 @@ export function ReportIncidentScreen() {
   const { colors } = useTheme();
   const { latestPoint, createIncident } = useSafeTrace();
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<IncidentCategory>('unsafe_area');
+  const [title, setTitle] = useState(route.params?.presetTitle ?? '');
+  const [category, setCategory] = useState<IncidentCategory>(
+    route.params?.presetCategory ?? 'unsafe_area'
+  );
   const [severity, setSeverity] = useState<IncidentSeverity>('medium');
   const [locationLabel, setLocationLabel] = useState(
     route.params?.presetLocation ?? latestPoint.label
   );
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(route.params?.presetDescription ?? '');
   const [isPrivate, setIsPrivate] = useState(false);
   const [notifyPrimaryContacts, setNotifyPrimaryContacts] = useState(false);
   const [error, setError] = useState('');

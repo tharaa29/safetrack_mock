@@ -126,10 +126,9 @@ export function GuidesScreen() {
         title="Guides"
         subtitle="Practical steps for documenting & staying safe"
         rightAction={{
-          icon: 'add',
-          label: 'Log new incident',
-          onPress: () =>
-            navigation.navigate('ReportIncident', { presetLocation: latestPoint.label }),
+          icon: 'search',
+          label: 'Search all topics, examples, and resources',
+          onPress: () => navigation.navigate('Search'),
         }}
       />
 

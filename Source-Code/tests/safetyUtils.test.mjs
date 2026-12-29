@@ -5,6 +5,7 @@ import formatPkg from '../.test-build/utils/format.js';
 import geoPkg from '../.test-build/utils/geo.js';
 import safetyPkg from '../.test-build/utils/safety.js';
 import dashboardPkg from '../.test-build/utils/dashboard.js';
+import searchPkg from '../.test-build/utils/search.js';
 
 const {
   formatCoordinates,
@@ -31,6 +32,7 @@ const {
   computeSafetyProgress,
   getTimeGreeting,
 } = dashboardPkg;
+const { searchCatalog } = searchPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -222,4 +224,43 @@ test('dashboard helpers compute greeting, progress, and recent activities', () =
   assert.equal(activities[0].kind, 'trace');
   assert.equal(activities[1].kind, 'incident');
   assert.equal(activities[2].kind, 'trip');
+});
+
+test('searchCatalog filters by type and ranks matching queries', () => {
+  const sampleItems = [
+    {
+      id: '1',
+      type: 'topic',
+      title: 'Doxxing & Private Info Exposure',
+      subtitle: 'When addresses or phone numbers are leaked',
+      summary: 'Document URLs quickly.',
+      tags: ['doxxing', 'privacy', 'phone'],
+      details: ['Save full page capture.'],
+    },
+    {
+      id: '2',
+      type: 'example',
+      title: 'Example: Unwanted DM Log',
+      subtitle: 'Template for threatening messages',
+      summary: 'Use objective wording.',
+      tags: ['template', 'dm', 'example'],
+      details: ['Platform and timestamp.'],
+    },
+    {
+      id: '3',
+      type: 'resource',
+      title: 'National Emergency Helpline (112)',
+      subtitle: 'Urgent safety support',
+      summary: 'Available 24/7 for emergencies.',
+      tags: ['helpline', 'emergency', 'phone'],
+      details: ['Share your landmark.'],
+    },
+  ];
+
+  assert.equal(searchCatalog(sampleItems, { type: 'example' }).length, 1);
+  assert.equal(searchCatalog(sampleItems, { query: 'doxxing' })[0].id, '1');
+  assert.equal(searchCatalog(sampleItems, { query: 'phone' }).length, 2);
+  assert.equal(searchCatalog(sampleItems, { query: 'template dm' })[0].id, '2');
+  assert.equal(searchCatalog(sampleItems, { query: 'helpline', type: 'resource' })[0].id, '3');
+  assert.equal(searchCatalog(sampleItems, { query: 'nonexistentterm' }).length, 0);
 });
