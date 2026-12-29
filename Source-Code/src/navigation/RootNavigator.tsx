@@ -18,6 +18,7 @@ import { EvidenceChecklistScreen } from '../screens/evidence/EvidenceChecklistSc
 import { EvidenceGuideScreen } from '../screens/evidence/EvidenceGuideScreen';
 import { ExportReportScreen } from '../screens/export/ExportReportScreen';
 import { GuidesScreen } from '../screens/guides/GuidesScreen';
+import { HelpSupportScreen } from '../screens/support/HelpSupportScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen';
 import { IncidentsScreen } from '../screens/incidents/IncidentsScreen';
@@ -182,6 +183,7 @@ export function RootNavigator() {
             <RootStack.Screen name="ResultsDashboard" component={ResultsDashboardScreen} />
             <RootStack.Screen name="PrivacySecurity" component={PrivacySecurityScreen} />
             <RootStack.Screen name="Reminders" component={RemindersScreen} />
+            <RootStack.Screen name="HelpSupport" component={HelpSupportScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

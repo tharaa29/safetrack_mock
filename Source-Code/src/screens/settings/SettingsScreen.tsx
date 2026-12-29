@@ -483,6 +483,13 @@ export function SettingsScreen() {
               fullWidth
             />
             <PrimaryButton
+              label="Help & Support Resources"
+              variant="secondary"
+              icon="medkit-outline"
+              onPress={() => navigation.navigate('HelpSupport')}
+              fullWidth
+            />
+            <PrimaryButton
               label="Export Local Backup (JSON)"
               variant="secondary"
               icon="download-outline"

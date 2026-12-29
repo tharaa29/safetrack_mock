@@ -182,6 +182,28 @@ export function GuidesScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.primary} />
       </SurfaceCard>
 
+      {/* Help & Support Directory Banner */}
+      <SurfaceCard
+        tone="safe"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('HelpSupport')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.catIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="heart-outline" size={22} color={colors.safe} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Help & Support Directory
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Cyber safety, reporting desks, legal aid, workplace/campus & emotional care.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.safe} />
+      </SurfaceCard>
+
       {/* Browse 5 Categories */}
       <View style={styles.sectionBlock}>
         <SectionHeader

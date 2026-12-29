@@ -276,6 +276,13 @@ export function RightsScreen() {
                 </SurfaceCard>
               );
             })}
+            <PrimaryButton
+              label="Open Full Help & Support Directory"
+              variant="secondary"
+              icon="medkit-outline"
+              onPress={() => navigation.navigate('HelpSupport')}
+              fullWidth
+            />
           </View>
         </View>
       ) : null}

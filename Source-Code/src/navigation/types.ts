@@ -34,6 +34,7 @@ export type RootStackParamList = {
   ResultsDashboard: undefined;
   PrivacySecurity: undefined;
   Reminders: undefined;
+  HelpSupport: undefined;
   CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;
