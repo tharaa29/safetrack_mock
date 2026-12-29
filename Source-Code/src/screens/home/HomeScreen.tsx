@@ -23,6 +23,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
+import { SAFETRACE_CATEGORIES } from '../../data/categories';
 import { FEATURED_TOPICS } from '../../data/featuredTopics';
 import type { FeaturedTopic } from '../../data/featuredTopics';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
@@ -345,6 +346,53 @@ export function HomeScreen() {
             </Pressable>
           ))}
         </View>
+      </View>
+
+      {/* Quick Categories Strip */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader
+          title="Explore Categories"
+          actionLabel="All Guides"
+          onActionPress={() => navigation.navigate('GuidesTab')}
+        />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesRow}
+        >
+          {SAFETRACE_CATEGORIES.map((category) => {
+            const palette = getTonePalette(category.tone);
+            return (
+              <Pressable
+                key={category.id}
+                onPress={() =>
+                  navigation.navigate('CategoryDetail', { categoryId: category.id })
+                }
+                style={({ pressed }) => [
+                  styles.categoryPill,
+                  !isDark && cardShadow(colors.shadow, 'soft'),
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <View style={[styles.catPillIcon, { backgroundColor: palette.bg }]}>
+                  <Ionicons name={category.icon} size={16} color={palette.fg} />
+                </View>
+                <View>
+                  <Text style={[typography.bodyStrong, { color: colors.text }]}>
+                    {category.title}
+                  </Text>
+                  <Text style={[typography.micro, { color: colors.textMuted }]}>
+                    {category.itemIds.length} RESOURCES
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {/* Featured Topics Carousel */}
@@ -701,6 +749,26 @@ const styles = StyleSheet.create({
   topicsRow: {
     gap: spacing.md,
     paddingRight: spacing.sm,
+  },
+  categoriesRow: {
+    gap: spacing.sm + 2,
+    paddingRight: spacing.sm,
+  },
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+  },
+  catPillIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   topicCard: {
     width: 236,

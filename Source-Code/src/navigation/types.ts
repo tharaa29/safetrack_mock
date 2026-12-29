@@ -1,4 +1,5 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { CategoryId } from '../data/categories';
 import type { IncidentCategory, SOSTriggerSource } from '../types/safetrace';
 
 export type OnboardingStackParamList = {
@@ -20,6 +21,7 @@ export type RootStackParamList = {
   Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   Search: undefined;
+  CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;
   Circle: undefined;

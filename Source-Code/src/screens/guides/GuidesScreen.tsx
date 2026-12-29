@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -9,77 +9,26 @@ import { AppHeader } from '../../components/AppHeader';
 import { EmptyState } from '../../components/EmptyState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenContainer } from '../../components/ScreenContainer';
+import { SectionHeader } from '../../components/SectionHeader';
 import { StatusBadge } from '../../components/StatusBadge';
 import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
-import { FEATURED_TOPICS } from '../../data/featuredTopics';
-import type { FeaturedTopic } from '../../data/featuredTopics';
+import { SAFETRACE_CATEGORIES, getItemsForCategory } from '../../data/categories';
+import type { CategoryId } from '../../data/categories';
+import { SEARCH_CATALOG } from '../../data/searchCatalog';
+import type { SearchCatalogItem } from '../../data/searchCatalog';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
 import { cardShadow, radius, spacing, typography } from '../../theme';
+import { sanitizePhoneForDial } from '../../utils/format';
+import { searchCatalog } from '../../utils/search';
 
 type Nav = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'GuidesTab'>,
   NativeStackNavigationProp<RootStackParamList>
 >;
 
-type GuideFilter = 'all' | 'documentation' | 'privacy' | 'support';
-
-const EXTRA_GUIDES: Array<FeaturedTopic & { category: Exclude<GuideFilter, 'all'> }> = [
-  {
-    id: 'guide_screenshots',
-    title: 'Evidence Capture Checklist',
-    subtitle: 'What makes a record reliable',
-    readTime: '3 min guide',
-    icon: 'checkbox-outline' as FeaturedTopic['icon'],
-    tone: 'primary',
-    category: 'documentation',
-    summary:
-      'Consistent, unedited records help reviewers understand events quickly without guesswork.',
-    tips: [
-      'Include usernames, profile URLs, and platform names in each note.',
-      'Avoid cropping out timestamps or surrounding conversation context.',
-      'Log the emotional or practical impact briefly if relevant to workplace or legal reports.',
-      'Keep backup copies in a safe, password-protected folder outside social apps.',
-    ],
-    actionLabel: 'Log an Incident',
-    actionTarget: 'ReportIncident',
-  },
-  {
-    id: 'guide_digital_hygiene',
-    title: 'Account Privacy Tune-Up',
-    subtitle: 'Reduce unwanted contact calmly',
-    readTime: '3 min guide',
-    icon: 'shield-outline' as FeaturedTopic['icon'],
-    tone: 'safe',
-    category: 'privacy',
-    summary:
-      'Small privacy adjustments can create breathing room while keeping your documentation intact.',
-    tips: [
-      'Enable two-factor authentication on email and social accounts.',
-      'Limit who can send direct messages or tag you on active platforms.',
-      'Review location-sharing permissions on photos and public posts.',
-      'Mute rather than delete threads if you still need to document messages.',
-    ],
-    actionLabel: 'Review Privacy Settings',
-    actionTarget: 'Settings',
-  },
-];
-
-const ALL_GUIDES: Array<FeaturedTopic & { category: Exclude<GuideFilter, 'all'> }> = [
-  { ...FEATURED_TOPICS[0], category: 'documentation' },
-  { ...FEATURED_TOPICS[1], category: 'documentation' },
-  { ...FEATURED_TOPICS[2], category: 'privacy' },
-  { ...FEATURED_TOPICS[3], category: 'support' },
-  ...EXTRA_GUIDES,
-];
-
-const FILTER_OPTIONS: Array<{ key: GuideFilter; label: string }> = [
-  { key: 'all', label: 'All Guides' },
-  { key: 'documentation', label: 'Documentation' },
-  { key: 'privacy', label: 'Privacy' },
-  { key: 'support', label: 'Support' },
-];
+type CategoryFilter = 'all' | CategoryId;
 
 export function GuidesScreen() {
   const navigation = useNavigation<Nav>();
@@ -87,36 +36,49 @@ export function GuidesScreen() {
   const { latestPoint } = useSafeTrace();
 
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<GuideFilter>('all');
-  const [selectedGuide, setSelectedGuide] = useState<FeaturedTopic | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
+  const [selectedItem, setSelectedItem] = useState<SearchCatalogItem | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ALL_GUIDES.filter((guide) => {
-      if (filter !== 'all' && guide.category !== filter) return false;
-      if (!q) return true;
-      return `${guide.title} ${guide.subtitle} ${guide.summary}`.toLowerCase().includes(q);
-    });
-  }, [filter, query]);
+  const pool = useMemo(
+    () =>
+      selectedCategory === 'all'
+        ? SEARCH_CATALOG
+        : getItemsForCategory(selectedCategory),
+    [selectedCategory]
+  );
 
-  const getTonePalette = (tone: FeaturedTopic['tone']) =>
+  const filteredItems = useMemo(
+    () => searchCatalog(pool, { query }),
+    [pool, query]
+  );
+
+  const getTonePalette = (tone: 'primary' | 'info' | 'safe' | 'warning' | 'danger') =>
     ({
       primary: { bg: colors.primarySoft, fg: colors.primary },
       info: { bg: colors.infoSoft, fg: colors.info },
       safe: { bg: colors.safeSoft, fg: colors.safe },
       warning: { bg: colors.warningSoft, fg: colors.warning },
+      danger: { bg: colors.dangerSoft, fg: colors.danger },
     })[tone];
 
-  const handleAction = (target: FeaturedTopic['actionTarget']) => {
-    setSelectedGuide(null);
-    if (target === 'ReportIncident') {
-      navigation.navigate('ReportIncident', { presetLocation: latestPoint.label });
-    } else if (target === 'Settings') {
+  const handleAction = (item: SearchCatalogItem) => {
+    setSelectedItem(null);
+    const target = item.actionTarget;
+    if (target.kind === 'report') {
+      navigation.navigate('ReportIncident', {
+        presetLocation: latestPoint.label,
+        presetTitle: target.presetTitle,
+        presetDescription: target.presetDescription,
+        presetCategory: target.presetCategory,
+      });
+    } else if (target.kind === 'settings') {
       navigation.navigate('Settings');
-    } else if (target === 'CircleTab') {
+    } else if (target.kind === 'circle') {
       navigation.navigate('Circle');
-    } else {
+    } else if (target.kind === 'activity') {
       navigation.navigate('ActivityTab');
+    } else if (target.kind === 'dial') {
+      Linking.openURL(`tel:${sanitizePhoneForDial(target.number)}`).catch(() => undefined);
     }
   };
 
@@ -124,7 +86,7 @@ export function GuidesScreen() {
     <ScreenContainer>
       <AppHeader
         title="Guides"
-        subtitle="Practical steps for documenting & staying safe"
+        subtitle="Browse by category or filter offline resources"
         rightAction={{
           icon: 'search',
           label: 'Search all topics, examples, and resources',
@@ -132,137 +94,184 @@ export function GuidesScreen() {
         }}
       />
 
-      {/* Search */}
-      <View
-        style={[
-          styles.searchBar,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <Ionicons name="search" size={18} color={colors.textMuted} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search documentation & privacy guides…"
-          placeholderTextColor={colors.textMuted}
-          style={[styles.searchInput, { color: colors.text }]}
+      {/* Browse 5 Categories */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader
+          title="Categories"
+          actionLabel="Search All"
+          onActionPress={() => navigation.navigate('Search')}
         />
-        {query ? (
-          <Pressable onPress={() => setQuery('')}>
-            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
-
-      {/* Filter Pills */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
-      >
-        {FILTER_OPTIONS.map((item) => {
-          const active = filter === item.key;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={() => setFilter(item.key)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: active ? colors.primary : colors.surface,
-                  borderColor: active ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  typography.caption,
-                  { color: active ? colors.textInverse : colors.textSecondary },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      {/* Quick Spotlight Card */}
-      <SurfaceCard tone="primary" elevated={false} padding="md" style={styles.spotlightRow}>
-        <View style={[styles.spotlightIcon, { backgroundColor: colors.surface }]}>
-          <Ionicons name="bookmark-outline" size={20} color={colors.primary} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[typography.bodyStrong, { color: colors.text }]}>
-            Offline Safety Library
-          </Text>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            All guides are available without internet so you can read calmly anytime.
-          </Text>
-        </View>
-      </SurfaceCard>
-
-      {/* Guide List */}
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon="book-outline"
-          title="No Matching Guides"
-          description="Try clearing your search or selecting All Guides."
-          actionLabel="Show All Guides"
-          onActionPress={() => {
-            setQuery('');
-            setFilter('all');
-          }}
-        />
-      ) : (
-        <View style={styles.listStack}>
-          {filtered.map((guide) => {
-            const palette = getTonePalette(guide.tone);
+        <View style={styles.categoriesStack}>
+          {SAFETRACE_CATEGORIES.map((category) => {
+            const palette = getTonePalette(category.tone);
             return (
               <SurfaceCard
-                key={guide.id}
+                key={category.id}
                 padding="md"
-                onPress={() => setSelectedGuide(guide)}
+                onPress={() => navigation.navigate('CategoryDetail', { categoryId: category.id })}
+                style={styles.categoryCard}
               >
-                <View style={styles.rowTop}>
-                  <View style={[styles.guideIcon, { backgroundColor: palette.bg }]}>
-                    <Ionicons name={guide.icon} size={20} color={palette.fg} />
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
+                <View style={[styles.catIcon, { backgroundColor: palette.bg }]}>
+                  <Ionicons name={category.icon} size={22} color={palette.fg} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={styles.rowBetween}>
                     <Text style={[typography.subheading, { color: colors.text }]}>
-                      {guide.title}
+                      {category.title}
                     </Text>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>
-                      {guide.subtitle}
-                    </Text>
+                    <StatusBadge
+                      label={`${category.itemIds.length} ITEMS`}
+                      tone={category.tone}
+                    />
                   </View>
-                  <StatusBadge label={guide.readTime.toUpperCase()} tone={guide.tone} />
-                </View>
-                <Text style={[typography.body, { color: colors.textSecondary }]} numberOfLines={2}>
-                  {guide.summary}
-                </Text>
-                <View style={styles.readFooter}>
-                  <Text style={[typography.caption, { color: palette.fg, fontWeight: '700' }]}>
-                    Open checklist ({guide.tips.length} steps)
+                  <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={2}>
+                    {category.description}
                   </Text>
-                  <Ionicons name="arrow-forward" size={14} color={palette.fg} />
                 </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </SurfaceCard>
             );
           })}
         </View>
-      )}
+      </View>
+
+      {/* Filter & Search Inline */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader title="All Guides & Resources" />
+
+        <View
+          style={[
+            styles.searchBar,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <Ionicons name="search" size={18} color={colors.textMuted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Filter guides, rights, reporting, or examples…"
+            placeholderTextColor={colors.textMuted}
+            style={[styles.searchInput, { color: colors.text }]}
+          />
+          {query ? (
+            <Pressable onPress={() => setQuery('')}>
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          <Pressable
+            onPress={() => setSelectedCategory('all')}
+            style={[
+              styles.chip,
+              {
+                backgroundColor: selectedCategory === 'all' ? colors.primary : colors.surface,
+                borderColor: selectedCategory === 'all' ? colors.primary : colors.border,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                typography.caption,
+                { color: selectedCategory === 'all' ? colors.textInverse : colors.textSecondary },
+              ]}
+            >
+              All
+            </Text>
+          </Pressable>
+          {SAFETRACE_CATEGORIES.map((category) => {
+            const active = selectedCategory === category.id;
+            return (
+              <Pressable
+                key={category.id}
+                onPress={() => setSelectedCategory(category.id)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.primary : colors.surface,
+                    borderColor: active ? colors.primary : colors.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    typography.caption,
+                    { color: active ? colors.textInverse : colors.textSecondary },
+                  ]}
+                >
+                  {category.title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {filteredItems.length === 0 ? (
+          <EmptyState
+            icon="book-outline"
+            title="No Matching Entries"
+            description="Try clearing your search or choosing another category."
+            actionLabel="Show All"
+            onActionPress={() => {
+              setQuery('');
+              setSelectedCategory('all');
+            }}
+          />
+        ) : (
+          <View style={styles.listStack}>
+            {filteredItems.map((item) => {
+              const palette = getTonePalette(item.tone);
+              return (
+                <SurfaceCard
+                  key={item.id}
+                  padding="md"
+                  onPress={() => setSelectedItem(item)}
+                >
+                  <View style={styles.rowTop}>
+                    <View style={[styles.guideIcon, { backgroundColor: palette.bg }]}>
+                      <Ionicons name={item.icon} size={20} color={palette.fg} />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[typography.subheading, { color: colors.text }]}>
+                        {item.title}
+                      </Text>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        {item.subtitle}
+                      </Text>
+                    </View>
+                    <StatusBadge label={item.badgeLabel} tone={item.tone} />
+                  </View>
+                  <Text style={[typography.body, { color: colors.textSecondary }]} numberOfLines={2}>
+                    {item.summary}
+                  </Text>
+                  <View style={styles.readFooter}>
+                    <Text style={[typography.caption, { color: palette.fg, fontWeight: '700' }]}>
+                      {item.type === 'example' ? 'Open template' : 'Open checklist'} ({item.details.length})
+                    </Text>
+                    <Ionicons name="arrow-forward" size={14} color={palette.fg} />
+                  </View>
+                </SurfaceCard>
+              );
+            })}
+          </View>
+        )}
+      </View>
 
       {/* Reader Modal */}
       <Modal
-        visible={selectedGuide !== null}
+        visible={selectedItem !== null}
         transparent
         animationType="fade"
-        onRequestClose={() => setSelectedGuide(null)}
+        onRequestClose={() => setSelectedItem(null)}
       >
         <Pressable
           style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}
-          onPress={() => setSelectedGuide(null)}
+          onPress={() => setSelectedItem(null)}
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
@@ -272,30 +281,27 @@ export function GuidesScreen() {
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
           >
-            {selectedGuide ? (
+            {selectedItem ? (
               <>
                 <View style={styles.rowTop}>
-                  <StatusBadge
-                    label={selectedGuide.readTime.toUpperCase()}
-                    tone={selectedGuide.tone}
-                  />
+                  <StatusBadge label={selectedItem.badgeLabel} tone={selectedItem.tone} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Close guide"
-                    onPress={() => setSelectedGuide(null)}
+                    onPress={() => setSelectedItem(null)}
                     style={[styles.closeBtn, { backgroundColor: colors.surfaceMuted }]}
                   >
                     <Ionicons name="close" size={18} color={colors.text} />
                   </Pressable>
                 </View>
                 <Text style={[typography.title, { color: colors.text }]}>
-                  {selectedGuide.title}
+                  {selectedItem.title}
                 </Text>
                 <Text style={[typography.body, { color: colors.textSecondary }]}>
-                  {selectedGuide.summary}
+                  {selectedItem.summary}
                 </Text>
                 <View style={styles.tipsList}>
-                  {selectedGuide.tips.map((tip, idx) => (
+                  {selectedItem.details.map((tip, idx) => (
                     <View key={`g_tip_${idx}`} style={styles.tipItem}>
                       <View style={[styles.tipDot, { backgroundColor: colors.primarySoft }]}>
                         <Ionicons name="checkmark" size={13} color={colors.primary} />
@@ -305,10 +311,10 @@ export function GuidesScreen() {
                   ))}
                 </View>
                 <PrimaryButton
-                  label={selectedGuide.actionLabel}
+                  label={selectedItem.actionLabel}
                   icon="arrow-forward"
                   fullWidth
-                  onPress={() => handleAction(selectedGuide.actionTarget)}
+                  onPress={() => handleAction(selectedItem)}
                 />
               </>
             ) : null}
@@ -320,6 +326,30 @@ export function GuidesScreen() {
 }
 
 const styles = StyleSheet.create({
+  sectionBlock: {
+    gap: spacing.md,
+  },
+  categoriesStack: {
+    gap: spacing.sm + 2,
+  },
+  categoryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  catIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -327,7 +357,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     paddingHorizontal: spacing.lg,
-    minHeight: 50,
+    minHeight: 48,
   },
   searchInput: {
     flex: 1,
@@ -341,18 +371,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radius.pill,
     borderWidth: 1,
-  },
-  spotlightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  spotlightIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   listStack: {
     gap: spacing.md,

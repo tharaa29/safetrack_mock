@@ -10,6 +10,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeTrace } from '../context/SafeTraceContext';
 import { useTheme } from '../context/ThemeContext';
+import { CategoryDetailScreen } from '../screens/categories/CategoryDetailScreen';
 import { CircleScreen } from '../screens/circle/CircleScreen';
 import { ContactDetailScreen } from '../screens/circle/ContactDetailScreen';
 import { GuidesScreen } from '../screens/guides/GuidesScreen';
@@ -151,6 +152,7 @@ export function RootNavigator() {
           <>
             <RootStack.Screen name="MainTabs" component={MainTabNavigator} />
             <RootStack.Screen name="Search" component={SearchScreen} />
+            <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />
             <RootStack.Screen name="Circle" component={CircleScreen} />
