@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { radius, spacing, typography } from '../theme';
+import { cardShadow, radius, spacing, typography } from '../theme';
 
 interface AppHeaderProps {
   title: string;
@@ -21,7 +21,7 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ title, subtitle, leftAction, rightAction }: AppHeaderProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -33,10 +33,12 @@ export function AppHeader({ title, subtitle, leftAction, rightAction }: AppHeade
             onPress={leftAction.onPress}
             style={({ pressed }) => [
               styles.iconButton,
+              !isDark && cardShadow(colors.shadow, 'soft'),
               {
                 backgroundColor: colors.surface,
                 borderColor: colors.border,
                 opacity: pressed ? 0.72 : 1,
+                transform: [{ scale: pressed ? 0.96 : 1 }],
               },
             ]}
           >
@@ -62,10 +64,12 @@ export function AppHeader({ title, subtitle, leftAction, rightAction }: AppHeade
           onPress={rightAction.onPress}
           style={({ pressed }) => [
             styles.iconButton,
+            !isDark && cardShadow(colors.shadow, 'soft'),
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               opacity: pressed ? 0.72 : 1,
+              transform: [{ scale: pressed ? 0.96 : 1 }],
             },
           ]}
         >
@@ -90,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
     paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.xxs,
   },
   leftRow: {
     flexDirection: 'row',
@@ -103,17 +107,17 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   iconButton: {
-    width: 42,
-    height: 42,
-    borderRadius: radius.md,
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    top: -4,
-    right: -4,
+    top: -3,
+    right: -3,
     minWidth: 18,
     height: 18,
     borderRadius: 9,

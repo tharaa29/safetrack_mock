@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { radius, spacing, typography } from '../theme';
+import { cardShadow, radius, spacing, typography } from '../theme';
 import type { SafeZone, TracePoint } from '../types/safetrace';
 import { computeBounds, projectCoordToCanvas } from '../utils/geo';
 
@@ -22,11 +22,11 @@ export function RouteMapCanvas({
   safeZones,
   selectedPointId,
   onSelectPoint,
-  height = 280,
+  height = 290,
   showZones = true,
   liveActive = true,
 }: RouteMapCanvasProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [canvasWidth, setCanvasWidth] = useState(320);
 
   const handleLayout = (event: LayoutChangeEvent) => {
@@ -91,13 +91,13 @@ export function RouteMapCanvas({
   }, [projectedPoints]);
 
   const getMarkerStyle = (kind: TracePoint['kind'], isLatest: boolean) => {
-    if (kind === 'sos') return { color: colors.danger, size: 18, icon: 'warning' as const };
-    if (kind === 'incident') return { color: colors.warning, size: 16, icon: 'alert' as const };
-    if (isLatest) return { color: colors.primary, size: 20, icon: 'navigate' as const };
-    if (kind === 'trip_start') return { color: colors.info, size: 15, icon: 'flag' as const };
-    if (kind === 'trip_end') return { color: colors.safe, size: 15, icon: 'checkmark' as const };
-    if (kind === 'checkpoint') return { color: colors.safe, size: 14, icon: 'shield-checkmark' as const };
-    return { color: colors.primary, size: 10, icon: null };
+    if (kind === 'sos') return { color: colors.danger, size: 20, icon: 'warning' as const };
+    if (kind === 'incident') return { color: colors.warning, size: 17, icon: 'alert' as const };
+    if (isLatest) return { color: colors.primary, size: 22, icon: 'navigate' as const };
+    if (kind === 'trip_start') return { color: colors.info, size: 16, icon: 'flag' as const };
+    if (kind === 'trip_end') return { color: colors.safe, size: 16, icon: 'checkmark' as const };
+    if (kind === 'checkpoint') return { color: colors.safe, size: 16, icon: 'shield-checkmark' as const };
+    return { color: colors.primary, size: 11, icon: null };
   };
 
   return (
@@ -105,6 +105,7 @@ export function RouteMapCanvas({
       onLayout={handleLayout}
       style={[
         styles.canvas,
+        !isDark && cardShadow(colors.shadow, 'soft'),
         {
           height,
           backgroundColor: colors.mapBg,
@@ -112,8 +113,12 @@ export function RouteMapCanvas({
         },
       ]}
     >
-      {/* Grid lines */}
-      {[0.2, 0.4, 0.6, 0.8].map((ratio) => (
+      {/* Calm park blobs for natural map warmth */}
+      <View style={[styles.parkPatchA, { backgroundColor: colors.mapPark }]} />
+      <View style={[styles.parkPatchB, { backgroundColor: colors.mapPark }]} />
+
+      {/* Subtle grid lines */}
+      {[0.25, 0.5, 0.75].map((ratio) => (
         <View
           key={`h_${ratio}`}
           style={[
@@ -122,7 +127,7 @@ export function RouteMapCanvas({
           ]}
         />
       ))}
-      {[0.2, 0.4, 0.6, 0.8].map((ratio) => (
+      {[0.25, 0.5, 0.75].map((ratio) => (
         <View
           key={`v_${ratio}`}
           style={[
@@ -132,7 +137,7 @@ export function RouteMapCanvas({
         />
       ))}
 
-      {/* Stylized arterial roads */}
+      {/* Soft arterial roads */}
       <View
         style={[
           styles.roadBand,
@@ -140,7 +145,7 @@ export function RouteMapCanvas({
             top: '56%',
             left: -20,
             right: -20,
-            height: 10,
+            height: 12,
             backgroundColor: colors.mapRoad,
             transform: [{ rotate: '-6deg' }],
           },
@@ -153,7 +158,7 @@ export function RouteMapCanvas({
             top: -10,
             bottom: -10,
             left: '60%',
-            width: 8,
+            width: 9,
             backgroundColor: colors.mapRoad,
             transform: [{ rotate: '14deg' }],
           },
@@ -163,7 +168,7 @@ export function RouteMapCanvas({
       {/* Safe zones */}
       {showZones
         ? projectedZones.map(({ zone, pos }) => {
-            const diameter = zone.kind === 'home' || zone.kind === 'work' ? 56 : 44;
+            const diameter = zone.kind === 'home' || zone.kind === 'work' ? 58 : 46;
             const zoneColor =
               zone.kind === 'police'
                 ? colors.info
@@ -181,8 +186,8 @@ export function RouteMapCanvas({
                     borderRadius: diameter / 2,
                     left: pos.x - diameter / 2,
                     top: pos.y - diameter / 2,
-                    borderColor: zoneColor,
-                    backgroundColor: `${zoneColor}1A`,
+                    borderColor: `${zoneColor}99`,
+                    backgroundColor: `${zoneColor}16`,
                   },
                 ]}
               >
@@ -203,7 +208,7 @@ export function RouteMapCanvas({
             {
               width: seg.length,
               left: seg.cx - seg.length / 2,
-              top: seg.cy - 2,
+              top: seg.cy - 2.5,
               backgroundColor: colors.primary,
               transform: [{ rotate: `${seg.angleDeg}deg` }],
             },
@@ -216,7 +221,7 @@ export function RouteMapCanvas({
         const isLatest = index === projectedPoints.length - 1;
         const isSelected = selectedPointId === point.id;
         const meta = getMarkerStyle(point.kind, isLatest);
-        const touchSize = Math.max(meta.size + 12, 28);
+        const touchSize = Math.max(meta.size + 14, 30);
 
         return (
           <Pressable
@@ -238,7 +243,7 @@ export function RouteMapCanvas({
               <View
                 style={[
                   styles.latestHalo,
-                  { backgroundColor: `${colors.primary}33` },
+                  { backgroundColor: `${colors.primary}2E` },
                 ]}
               />
             ) : null}
@@ -256,7 +261,7 @@ export function RouteMapCanvas({
               ]}
             >
               {meta.icon ? (
-                <Ionicons name={meta.icon} size={Math.max(meta.size - 8, 9)} color="#FFFFFF" />
+                <Ionicons name={meta.icon} size={Math.max(meta.size - 9, 9)} color="#FFFFFF" />
               ) : null}
             </View>
           </Pressable>
@@ -280,7 +285,7 @@ export function RouteMapCanvas({
           ]}
         />
         <Text style={[typography.micro, { color: colors.text }]}>
-          {liveActive ? 'LIVE TRACE (OFFLINE SIM)' : 'TRACE PAUSED'}
+          {liveActive ? 'LIVE TRACE' : 'PAUSED'}
         </Text>
       </View>
 
@@ -300,11 +305,11 @@ export function RouteMapCanvas({
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.safe }]} />
-          <Text style={[styles.legendText, { color: colors.textSecondary }]}>Check-In</Text>
+          <Text style={[styles.legendText, { color: colors.textSecondary }]}>Safe Pin</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
-          <Text style={[styles.legendText, { color: colors.textSecondary }]}>Incident</Text>
+          <Text style={[styles.legendText, { color: colors.textSecondary }]}>Alert</Text>
         </View>
       </View>
     </View>
@@ -314,28 +319,46 @@ export function RouteMapCanvas({
 const styles = StyleSheet.create({
   canvas: {
     width: '100%',
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
+  },
+  parkPatchA: {
+    position: 'absolute',
+    top: 22,
+    right: -18,
+    width: 118,
+    height: 82,
+    borderRadius: 48,
+    opacity: 0.72,
+  },
+  parkPatchB: {
+    position: 'absolute',
+    bottom: 24,
+    left: -14,
+    width: 96,
+    height: 70,
+    borderRadius: 40,
+    opacity: 0.65,
   },
   gridHorizontal: {
     position: 'absolute',
     left: 0,
     right: 0,
     height: 1,
-    opacity: 0.7,
+    opacity: 0.55,
   },
   gridVertical: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     width: 1,
-    opacity: 0.7,
+    opacity: 0.55,
   },
   roadBand: {
     position: 'absolute',
-    opacity: 0.65,
+    opacity: 0.78,
   },
   zoneCircle: {
     position: 'absolute',
@@ -352,8 +375,8 @@ const styles = StyleSheet.create({
   },
   segment: {
     position: 'absolute',
-    height: 4,
-    borderRadius: 2,
+    height: 5,
+    borderRadius: 3,
     opacity: 0.88,
   },
   markerTouch: {
@@ -363,9 +386,9 @@ const styles = StyleSheet.create({
   },
   latestHalo: {
     position: 'absolute',
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
   markerDot: {
     alignItems: 'center',
@@ -373,13 +396,13 @@ const styles = StyleSheet.create({
   },
   liveBadge: {
     position: 'absolute',
-    top: spacing.sm,
-    left: spacing.sm,
+    top: spacing.md,
+    left: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
@@ -390,20 +413,20 @@ const styles = StyleSheet.create({
   },
   legend: {
     position: 'absolute',
-    bottom: spacing.sm,
-    left: spacing.sm,
+    bottom: spacing.md,
+    left: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   legendDot: {
     width: 7,
@@ -411,7 +434,7 @@ const styles = StyleSheet.create({
     borderRadius: 3.5,
   },
   legendText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '600',
   },
 });

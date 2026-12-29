@@ -7,6 +7,7 @@ import { AppHeader } from '../../components/AppHeader';
 import { EmptyState } from '../../components/EmptyState';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StatusBadge } from '../../components/StatusBadge';
+import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { RootStackParamList } from '../../navigation/types';
@@ -143,17 +144,9 @@ export function IncidentsScreen() {
       ) : (
         <View style={styles.listStack}>
           {filtered.map((item) => (
-            <Pressable
+            <SurfaceCard
               key={item.id}
               onPress={() => navigation.navigate('IncidentDetail', { incidentId: item.id })}
-              style={({ pressed }) => [
-                styles.incidentCard,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.9 : 1,
-                },
-              ]}
             >
               <View style={styles.rowBetween}>
                 <View style={styles.badges}>
@@ -199,7 +192,7 @@ export function IncidentsScreen() {
                   {INCIDENT_CATEGORY_LABELS[item.category]}
                 </Text>
               </View>
-            </Pressable>
+            </SurfaceCard>
           ))}
         </View>
       )}
@@ -212,10 +205,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    minHeight: 46,
+    paddingHorizontal: spacing.lg,
+    minHeight: 50,
   },
   searchInput: {
     flex: 1,
@@ -232,12 +225,6 @@ const styles = StyleSheet.create({
   },
   listStack: {
     gap: spacing.md,
-  },
-  incidentCard: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.sm,
   },
   rowBetween: {
     flexDirection: 'row',

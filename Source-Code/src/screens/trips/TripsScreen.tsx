@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,10 +9,11 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { SectionHeader } from '../../components/SectionHeader';
 import { StatusBadge } from '../../components/StatusBadge';
+import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { RootStackParamList } from '../../navigation/types';
-import { radius, spacing, typography } from '../../theme';
+import { spacing, typography } from '../../theme';
 import { formatCountdownLabel, formatDateTime } from '../../utils/format';
 import { isTripOverdue } from '../../utils/safety';
 
@@ -50,17 +51,10 @@ export function TripsScreen() {
         activeTrips.map((trip) => {
           const overdue = isTripOverdue(trip);
           return (
-            <Pressable
+            <SurfaceCard
               key={trip.id}
+              tone={overdue ? 'warning' : 'default'}
               onPress={() => navigation.navigate('TripDetail', { tripId: trip.id })}
-              style={({ pressed }) => [
-                styles.activeCard,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: overdue ? colors.warning : colors.primary,
-                  opacity: pressed ? 0.9 : 1,
-                },
-              ]}
             >
               <View style={styles.rowBetween}>
                 <StatusBadge
@@ -95,7 +89,7 @@ export function TripsScreen() {
                   style={{ flex: 1 }}
                 />
               </View>
-            </Pressable>
+            </SurfaceCard>
           );
         })
       )}
@@ -115,18 +109,12 @@ export function TripsScreen() {
       ) : (
         <View style={styles.listStack}>
           {pastTrips.map((trip) => (
-            <Pressable
+            <SurfaceCard
               key={trip.id}
+              padding="md"
               onPress={() => navigation.navigate('TripDetail', { tripId: trip.id })}
-              style={({ pressed }) => [
-                styles.historyCard,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
             >
+              <View style={styles.historyInner}>
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={styles.rowBetween}>
                   <StatusBadge
@@ -143,7 +131,8 @@ export function TripsScreen() {
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </Pressable>
+              </View>
+            </SurfaceCard>
           ))}
         </View>
       )}
@@ -152,12 +141,6 @@ export function TripsScreen() {
 }
 
 const styles = StyleSheet.create({
-  activeCard: {
-    borderRadius: radius.xl,
-    borderWidth: 1.5,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -170,14 +153,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   listStack: {
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  historyCard: {
+  historyInner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.md,
   },
 });

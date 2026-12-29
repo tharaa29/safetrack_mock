@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StatusBadge } from '../../components/StatusBadge';
+import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { RootStackParamList } from '../../navigation/types';
@@ -71,18 +72,13 @@ export function CircleScreen() {
         }}
       />
 
-      <View
-        style={[
-          styles.infoCard,
-          { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-        ]}
-      >
+      <SurfaceCard tone="primary" elevated={false} padding="md" style={styles.infoRow}>
         <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
         <Text style={[typography.caption, { color: colors.text, flex: 1 }]}>
           Primary contacts receive priority alerts whenever SOS is triggered or a SafeTrip goes
           overdue.
         </Text>
-      </View>
+      </SurfaceCard>
 
       {sortedContacts.length === 0 ? (
         <EmptyState
@@ -95,17 +91,9 @@ export function CircleScreen() {
       ) : (
         <View style={styles.listStack}>
           {sortedContacts.map((contact) => (
-            <Pressable
+            <SurfaceCard
               key={contact.id}
               onPress={() => navigation.navigate('ContactDetail', { contactId: contact.id })}
-              style={({ pressed }) => [
-                styles.contactCard,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.9 : 1,
-                },
-              ]}
             >
               <View style={styles.topRow}>
                 <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
@@ -173,7 +161,7 @@ export function CircleScreen() {
                   <Text style={[typography.caption, { color: colors.primary }]}>Ping</Text>
                 </Pressable>
               </View>
-            </Pressable>
+            </SurfaceCard>
           ))}
         </View>
       )}
@@ -190,21 +178,12 @@ export function CircleScreen() {
 }
 
 const styles = StyleSheet.create({
-  infoCard: {
+  infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.md,
   },
   listStack: {
-    gap: spacing.md,
-  },
-  contactCard: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
     gap: spacing.md,
   },
   topRow: {

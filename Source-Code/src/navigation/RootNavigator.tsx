@@ -25,7 +25,7 @@ import { TraceScreen } from '../screens/trace/TraceScreen';
 import { StartTripScreen } from '../screens/trips/StartTripScreen';
 import { TripDetailScreen } from '../screens/trips/TripDetailScreen';
 import { TripsScreen } from '../screens/trips/TripsScreen';
-import { typography } from '../theme';
+import { cardShadow, radius, typography } from '../theme';
 import type {
   MainTabParamList,
   OnboardingStackParamList,
@@ -47,7 +47,7 @@ function OnboardingNavigator() {
 }
 
 function MainTabNavigator() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { openIncidentsCount, activeTrip } = useSafeTrace();
 
   return (
@@ -56,16 +56,27 @@ function MainTabNavigator() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.tabBar,
-          borderTopColor: colors.border,
-          height: 64,
-          paddingTop: 6,
-          paddingBottom: 8,
-        },
+        tabBarStyle: [
+          {
+            backgroundColor: colors.tabBar,
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            height: 70,
+            paddingTop: 8,
+            paddingBottom: 10,
+          },
+          !isDark ? cardShadow(colors.shadow, 'medium') : null,
+        ],
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '600',
+          marginTop: 2,
+        },
+        tabBarBadgeStyle: {
+          backgroundColor: colors.danger,
+          color: '#FFFFFF',
+          fontSize: 10,
+          fontWeight: '700',
         },
         tabBarIcon: ({ color, size, focused }) => {
           const iconMap: Record<keyof MainTabParamList, keyof typeof Ionicons.glyphMap> = {
@@ -75,7 +86,16 @@ function MainTabNavigator() {
             CircleTab: focused ? 'people' : 'people-outline',
             LogTab: focused ? 'document-text' : 'document-text-outline',
           };
-          return <Ionicons name={iconMap[route.name]} size={size} color={color} />;
+          return (
+            <View
+              style={[
+                styles.tabIconPill,
+                focused ? { backgroundColor: colors.tabActiveBg } : null,
+              ]}
+            >
+              <Ionicons name={iconMap[route.name]} size={Math.max(size - 2, 20)} color={color} />
+            </View>
+          );
         },
       })}
     >
@@ -87,6 +107,9 @@ function MainTabNavigator() {
         options={{
           title: 'Trips',
           tabBarBadge: activeTrip ? '•' : undefined,
+          tabBarBadgeStyle: activeTrip
+            ? { backgroundColor: colors.primary, color: colors.textInverse, fontSize: 10 }
+            : undefined,
         }}
       />
       <MainTab.Screen name="CircleTab" component={CircleScreen} options={{ title: 'Circle' }} />
@@ -175,5 +198,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
+  },
+  tabIconPill: {
+    width: 48,
+    height: 30,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

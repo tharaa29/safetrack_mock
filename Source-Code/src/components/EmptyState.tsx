@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { radius, spacing, typography } from '../theme';
+import { cardShadow, radius, spacing, typography } from '../theme';
 import { PrimaryButton } from './PrimaryButton';
 
 interface EmptyStateProps {
@@ -20,25 +20,26 @@ export function EmptyState({
   actionLabel,
   onActionPress,
 }: EmptyStateProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <View
       style={[
         styles.card,
+        !isDark && cardShadow(colors.shadow, 'soft'),
         {
           backgroundColor: colors.surface,
           borderColor: colors.border,
         },
       ]}
     >
-      <View style={[styles.iconWrap, { backgroundColor: colors.surfaceMuted }]}>
-        <Ionicons name={icon} size={26} color={colors.textMuted} />
+      <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+        <Ionicons name={icon} size={26} color={colors.primary} />
       </View>
-      <Text style={[typography.subheading, { color: colors.text, textAlign: 'center' }]}>
+      <Text style={[typography.heading, { color: colors.text, textAlign: 'center' }]}>
         {title}
       </Text>
-      <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center' }]}>
+      <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', maxWidth: 320 }]}>
         {description}
       </Text>
       {actionLabel && onActionPress ? (
@@ -52,22 +53,22 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
     padding: spacing.xxl,
     alignItems: 'center',
     gap: spacing.sm,
   },
   iconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
   actionWrap: {
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
     alignSelf: 'stretch',
   },
 });

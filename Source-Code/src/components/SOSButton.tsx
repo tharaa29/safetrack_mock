@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { spacing, typography } from '../theme';
+import { cardShadow, spacing, typography } from '../theme';
 
 interface SOSButtonProps {
   onTrigger: () => void;
@@ -16,10 +16,10 @@ export function SOSButton({
   onTrigger,
   active = false,
   label = 'SOS',
-  helperText = 'Hold for 1.2s to trigger emergency alert',
+  helperText = 'Hold gently for 1.2s to trigger emergency alert',
   holdDurationMs = 1200,
 }: SOSButtonProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [holding, setHolding] = useState(false);
   const progress = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
@@ -30,8 +30,8 @@ export function SOSButton({
       Animated.sequence([
         Animated.timing(pulse, {
           toValue: 1,
-          duration: active ? 750 : 1800,
-          easing: Easing.out(Easing.quad),
+          duration: active ? 900 : 2400,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
         Animated.timing(pulse, {
@@ -81,18 +81,18 @@ export function SOSButton({
     progress.stopAnimation();
     Animated.timing(progress, {
       toValue: 0,
-      duration: 180,
+      duration: 200,
       useNativeDriver: true,
     }).start();
   };
 
   const pulseScale = pulse.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, active ? 1.48 : 1.28],
+    outputRange: [1, active ? 1.46 : 1.32],
   });
   const pulseOpacity = pulse.interpolate({
     inputRange: [0, 1],
-    outputRange: [active ? 0.45 : 0.22, 0],
+    outputRange: [active ? 0.42 : 0.18, 0],
   });
   const fillScale = progress.interpolate({
     inputRange: [0, 1],
@@ -112,41 +112,59 @@ export function SOSButton({
             },
           ]}
         />
-        <View style={[styles.outerRing, { borderColor: colors.dangerSoft }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              active ? 'Open active emergency SOS screen' : 'Hold to trigger emergency SOS'
-            }
-            onPressIn={handlePressIn}
-            onPressOut={handlePressOut}
+        <View
+          style={[
+            styles.outerHalo,
+            { backgroundColor: colors.dangerSoft },
+          ]}
+        >
+          <View
             style={[
-              styles.button,
-              {
-                backgroundColor: holding ? colors.dangerStrong : colors.danger,
-                transform: [{ scale: holding ? 0.94 : 1 }],
-              },
+              styles.outerRing,
+              { borderColor: `${colors.danger}2B`, backgroundColor: colors.surface },
             ]}
           >
-            <Animated.View
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                active ? 'Open active emergency SOS screen' : 'Hold to trigger emergency SOS'
+              }
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
               style={[
-                styles.holdFill,
+                styles.button,
+                !isDark && cardShadow(colors.danger, 'medium'),
                 {
-                  transform: [{ scale: fillScale }],
-                  opacity: holding ? 0.28 : 0,
+                  backgroundColor: holding ? colors.dangerStrong : colors.danger,
+                  transform: [{ scale: holding ? 0.94 : 1 }],
                 },
               ]}
-            />
-            <Ionicons name={active ? 'radio' : 'warning'} size={28} color="#FFFFFF" />
-            <Text style={styles.buttonText}>{active ? 'ACTIVE' : label}</Text>
-          </Pressable>
+            >
+              <Animated.View
+                style={[
+                  styles.holdFill,
+                  {
+                    transform: [{ scale: fillScale }],
+                    opacity: holding ? 0.28 : 0,
+                  },
+                ]}
+              />
+              <Ionicons name={active ? 'radio' : 'shield'} size={26} color="#FFFFFF" />
+              <Text style={styles.buttonText}>{active ? 'ACTIVE' : label}</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
-      <Text style={[typography.caption, { color: holding ? colors.danger : colors.textMuted }]}>
+      <Text
+        style={[
+          typography.caption,
+          { color: holding ? colors.danger : colors.textMuted, textAlign: 'center' },
+        ]}
+      >
         {active
           ? 'Emergency beacon active — tap to manage'
           : holding
-            ? 'Keep holding to activate SOS…'
+            ? 'Keep holding to send SOS alert…'
             : helperText}
       </Text>
     </View>
@@ -156,49 +174,55 @@ export function SOSButton({
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   ringContainer: {
-    width: 164,
-    height: 164,
+    width: 176,
+    height: 176,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pulseRing: {
     position: 'absolute',
-    width: 132,
-    height: 132,
-    borderRadius: 66,
+    width: 144,
+    height: 144,
+    borderRadius: 72,
+  },
+  outerHalo: {
+    width: 164,
+    height: 164,
+    borderRadius: 82,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   outerRing: {
-    width: 146,
-    height: 146,
-    borderRadius: 73,
-    borderWidth: 8,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   button: {
-    width: 124,
-    height: 124,
-    borderRadius: 62,
+    width: 122,
+    height: 122,
+    borderRadius: 61,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    gap: 2,
-    elevation: 6,
+    gap: 3,
   },
   holdFill: {
     position: 'absolute',
-    width: 124,
-    height: 124,
-    borderRadius: 62,
+    width: 122,
+    height: 122,
+    borderRadius: 61,
     backgroundColor: '#FFFFFF',
   },
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 21,
     fontWeight: '800',
-    letterSpacing: 1.5,
+    letterSpacing: 1.8,
   },
 });

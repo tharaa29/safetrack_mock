@@ -5,28 +5,29 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StatusBadge } from '../../components/StatusBadge';
+import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { OnboardingStackParamList } from '../../navigation/types';
-import { radius, spacing, typography } from '../../theme';
+import { spacing, typography } from '../../theme';
 
 type Props = NativeStackScreenProps<OnboardingStackParamList, 'OnboardingWelcome'>;
 
 const PILLARS = [
   {
-    icon: 'warning' as const,
-    title: 'Instant Hold-to-SOS',
-    description: 'Trigger a countdown emergency beacon with live location alerts in one gesture.',
+    icon: 'shield' as const,
+    title: 'Calm Hold-to-SOS',
+    description: 'Trigger a countdown emergency alert with live location in one reassuring gesture.',
   },
   {
     icon: 'navigate-circle' as const,
-    title: 'Live Breadcrumb Trace',
-    description: 'Track routes, safe zones, and manual check-in pins offline on your device.',
+    title: 'Private Breadcrumb Trace',
+    description: 'Record routes, safe zones, and manual check-in pins offline on your device.',
   },
   {
     icon: 'people' as const,
     title: 'Trusted Safety Circle',
-    description: 'Keep family and friends coordinated with timed SafeTrips and overdue prompts.',
+    description: 'Stay connected with loved ones using timed SafeTrips and gentle check-in prompts.',
   },
 ];
 
@@ -38,29 +39,30 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
     <ScreenContainer edges={['top', 'bottom', 'left', 'right']} contentStyle={styles.content}>
       <View style={styles.top}>
         <StatusBadge label="OFFLINE-FIRST PRIVACY" tone="primary" icon="lock-closed" />
-        <View style={[styles.logoCircle, { backgroundColor: colors.primarySoft }]}>
-          <Ionicons name="shield-checkmark" size={44} color={colors.primary} />
+        <View style={[styles.logoHalo, { backgroundColor: colors.primarySoft }]}>
+          <View style={[styles.logoCircle, { backgroundColor: colors.surface }]}>
+            <Ionicons name="shield-checkmark" size={44} color={colors.primary} />
+          </View>
         </View>
         <Text style={[typography.hero, { color: colors.text, textAlign: 'center' }]}>
           Welcome to SafeTrace
         </Text>
-        <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center' }]}>
-          Your calm, reliable companion for personal safety, guided trip check-ins, and clear
-          incident tracing — stored locally on your device.
+        <Text
+          style={[
+            typography.body,
+            { color: colors.textSecondary, textAlign: 'center', maxWidth: 380 },
+          ]}
+        >
+          A calm, modern companion for personal safety, guided trip check-ins, and effortless
+          incident tracing — kept privately on your device.
         </Text>
       </View>
 
       <View style={styles.pillars}>
         {PILLARS.map((item) => (
-          <View
-            key={item.title}
-            style={[
-              styles.pillarCard,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
+          <SurfaceCard key={item.title} padding="md" style={styles.pillarRow}>
             <View style={[styles.pillarIcon, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name={item.icon} size={20} color={colors.primary} />
+              <Ionicons name={item.icon} size={22} color={colors.primary} />
             </View>
             <View style={styles.pillarCopy}>
               <Text style={[typography.subheading, { color: colors.text }]}>{item.title}</Text>
@@ -68,7 +70,7 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
                 {item.description}
               </Text>
             </View>
-          </View>
+          </SurfaceCard>
         ))}
       </View>
 
@@ -93,37 +95,40 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
-    justifyContent: 'space-between',
-    gap: spacing.xl,
+    justifyContent: 'center',
   },
   top: {
     alignItems: 'center',
     gap: spacing.md,
     paddingTop: spacing.xl,
   },
-  logoCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
+  logoHalo: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
   },
+  logoCircle: {
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pillars: {
     gap: spacing.md,
   },
-  pillarCard: {
+  pillarRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
   },
   pillarIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -133,6 +138,6 @@ const styles = StyleSheet.create({
   },
   footer: {
     gap: spacing.xs,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
   },
 });

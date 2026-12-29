@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { radius, spacing, typography } from '../theme';
+import { cardShadow, radius, spacing, typography } from '../theme';
 import { PrimaryButton } from './PrimaryButton';
 
 interface ConfirmDialogProps {
@@ -25,7 +25,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -33,6 +33,7 @@ export function ConfirmDialog({
         <Pressable
           style={[
             styles.dialog,
+            !isDark && cardShadow(colors.shadow, 'medium'),
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
@@ -71,10 +72,10 @@ const styles = StyleSheet.create({
   },
   dialog: {
     width: '100%',
-    maxWidth: 380,
-    borderRadius: radius.xl,
+    maxWidth: 400,
+    borderRadius: radius.xxl,
     borderWidth: 1,
-    padding: spacing.xl,
+    padding: spacing.xxl,
     gap: spacing.md,
   },
   actions: {

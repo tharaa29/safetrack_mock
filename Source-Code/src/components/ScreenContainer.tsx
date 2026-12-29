@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { spacing } from '../theme';
+import { layout, spacing } from '../theme';
 
 interface ScreenContainerProps {
   children: React.ReactNode;
@@ -32,17 +32,17 @@ export function ScreenContainer({
         <ScrollView
           style={styles.flex}
           contentContainerStyle={[
+            styles.scrollOuter,
             padded && styles.padded,
-            styles.scrollContent,
             contentStyle,
           ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {children}
+          <View style={styles.inner}>{children}</View>
         </ScrollView>
       ) : (
-        <View style={[styles.flex, padded && styles.padded, contentStyle]}>
+        <View style={[styles.flex, padded && styles.padded, styles.innerNonScroll, contentStyle]}>
           {children}
         </View>
       )}
@@ -58,11 +58,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   padded: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
   },
-  scrollContent: {
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xxxl,
-    gap: spacing.lg,
+  scrollOuter: {
+    paddingTop: spacing.md,
+    paddingBottom: spacing.huge,
+    alignItems: 'center',
+  },
+  inner: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    gap: spacing.xl,
+  },
+  innerNonScroll: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
   },
 });

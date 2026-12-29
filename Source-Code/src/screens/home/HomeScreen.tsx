@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -12,10 +12,11 @@ import { ScreenContainer } from '../../components/ScreenContainer';
 import { SectionHeader } from '../../components/SectionHeader';
 import { SOSButton } from '../../components/SOSButton';
 import { StatusBadge } from '../../components/StatusBadge';
+import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
-import { radius, spacing, typography } from '../../theme';
+import { cardShadow, radius, spacing, typography } from '../../theme';
 import {
   formatCoordinates,
   formatCountdownLabel,
@@ -32,7 +33,7 @@ type Nav = CompositeNavigationProp<
 
 export function HomeScreen() {
   const navigation = useNavigation<Nav>();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const {
     snapshot,
     safetyState,
@@ -48,31 +49,28 @@ export function HomeScreen() {
   const statusMeta = {
     safe: {
       title: 'You Are Safe',
-      subtitle: 'Offline trace monitoring ready. Hold SOS anytime for instant help.',
+      subtitle: 'Offline trace ready. Take a calm breath — help is always one hold away.',
       badge: 'ALL CLEAR',
       tone: 'safe' as const,
-      icon: 'shield-checkmark' as const,
-      bg: colors.safeSoft,
+      cardTone: 'safe' as const,
       accent: colors.safe,
     },
     trip_active: {
       title: 'SafeTrip In Progress',
       subtitle: activeTrip
-        ? `${activeTrip.destination} · ${formatCountdownLabel(activeTrip.etaAt)}`
+        ? `Heading to ${activeTrip.destination} · ${formatCountdownLabel(activeTrip.etaAt)}`
         : 'Live breadcrumb tracing active.',
       badge: 'TRIP ACTIVE',
       tone: 'primary' as const,
-      icon: 'navigate-circle' as const,
-      bg: colors.primarySoft,
+      cardTone: 'primary' as const,
       accent: colors.primary,
     },
     overdue: {
       title: 'Check-In Overdue',
-      subtitle: 'Your trip ETA has passed. Check in safely or extend your arrival timer.',
+      subtitle: 'Your trip ETA has passed. Check in safely or extend your timer.',
       badge: 'ACTION NEEDED',
       tone: 'warning' as const,
-      icon: 'alert-circle' as const,
-      bg: colors.warningSoft,
+      cardTone: 'warning' as const,
       accent: colors.warning,
     },
     sos_active: {
@@ -80,8 +78,7 @@ export function HomeScreen() {
       subtitle: 'Emergency alerts are active. Tap below to manage your live beacon.',
       badge: 'EMERGENCY',
       tone: 'danger' as const,
-      icon: 'warning' as const,
-      bg: colors.dangerSoft,
+      cardTone: 'danger' as const,
       accent: colors.danger,
     },
   }[safetyState];
@@ -111,16 +108,53 @@ export function HomeScreen() {
   };
 
   const handleCallContact = (phone: string) => {
-    const dial = `tel:${sanitizePhoneForDial(phone)}`;
-    if (Platform.OS !== 'web') {
-      Linking.openURL(dial).catch(() => undefined);
-    } else {
-      Linking.openURL(dial).catch(() => undefined);
-    }
+    Linking.openURL(`tel:${sanitizePhoneForDial(phone)}`).catch(() => undefined);
   };
 
   const recentIncidents = snapshot.incidents.slice(0, 2);
   const topContacts = snapshot.contacts.slice(0, 3);
+
+  const quickActions = [
+    {
+      label: 'Start Trip',
+      sub: 'ETA & check-ins',
+      icon: 'walk' as const,
+      bg: colors.primarySoft,
+      fg: colors.primary,
+      onPress: () => navigation.navigate('StartTrip'),
+    },
+    {
+      label: "I'm Safe",
+      sub: 'Drop quick pin',
+      icon: 'checkmark-circle' as const,
+      bg: colors.safeSoft,
+      fg: colors.safe,
+      onPress: () => {
+        if (activeTrip) {
+          checkInTrip(activeTrip.id);
+        } else {
+          recordCheckpoint('Quick Safety Check-In');
+        }
+      },
+    },
+    {
+      label: 'Log Incident',
+      sub: 'Attach trace note',
+      icon: 'document-text' as const,
+      bg: colors.warningSoft,
+      fg: colors.warning,
+      onPress: () =>
+        navigation.navigate('ReportIncident', { presetLocation: latestPoint.label }),
+    },
+    {
+      label: 'Share Pin',
+      sub: 'Send coordinates',
+      icon: 'share-social' as const,
+      bg: colors.infoSoft,
+      fg: colors.info,
+      onPress: handleShareLocation,
+    },
+  ];
 
   return (
     <ScreenContainer>
@@ -134,139 +168,77 @@ export function HomeScreen() {
         }}
       />
 
-      {/* Safety Status Banner */}
-      <View
-        style={[
-          styles.statusBanner,
-          { backgroundColor: statusMeta.bg, borderColor: statusMeta.accent },
-        ]}
-      >
+      {/* Calm Status Summary Card */}
+      <SurfaceCard tone={statusMeta.cardTone} elevated={false} padding="lg">
         <View style={styles.bannerTop}>
-          <StatusBadge label={statusMeta.badge} tone={statusMeta.tone} icon={statusMeta.icon} />
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>
+          <StatusBadge label={statusMeta.badge} tone={statusMeta.tone} dot />
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
             {formatRelativeTime(latestPoint.timestamp)}
           </Text>
         </View>
-        <Text style={[typography.heading, { color: colors.text }]}>{statusMeta.title}</Text>
-        <Text style={[typography.body, { color: colors.textSecondary }]}>{statusMeta.subtitle}</Text>
-        <View style={styles.locationChip}>
+        <View style={styles.statusCopy}>
+          <Text style={[typography.title, { color: colors.text }]}>{statusMeta.title}</Text>
+          <Text style={[typography.body, { color: colors.textSecondary }]}>
+            {statusMeta.subtitle}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.locationPill,
+            { backgroundColor: colors.surface, borderColor: `${statusMeta.accent}2B` },
+          ]}
+        >
           <Ionicons name="location" size={14} color={statusMeta.accent} />
-          <Text style={[typography.caption, { color: colors.text, flex: 1 }]} numberOfLines={1}>
+          <Text style={[typography.caption, typography.tabular, { color: colors.text, flex: 1 }]} numberOfLines={1}>
             {latestPoint.label} · {formatCoordinates(latestPoint.latitude, latestPoint.longitude)}
           </Text>
         </View>
+      </SurfaceCard>
+
+      {/* Serene SOS Trigger Card */}
+      <SurfaceCard padding="xl" style={styles.sosCard}>
+        <SOSButton active={safetyState === 'sos_active'} onTrigger={handleTriggerSos} />
+      </SurfaceCard>
+
+      {/* Simple 2x2 Quick Actions */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader title="Quick Actions" />
+        <View style={styles.quickGrid}>
+          {quickActions.map((action) => (
+            <Pressable
+              key={action.label}
+              onPress={action.onPress}
+              style={({ pressed }) => [
+                styles.quickCard,
+                !isDark && cardShadow(colors.shadow, 'soft'),
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  opacity: pressed ? 0.88 : 1,
+                  transform: [{ scale: pressed ? 0.98 : 1 }],
+                },
+              ]}
+            >
+              <View style={[styles.quickIcon, { backgroundColor: action.bg }]}>
+                <Ionicons name={action.icon} size={20} color={action.fg} />
+              </View>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>{action.label}</Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>{action.sub}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
-      {/* SOS Hero Action Card */}
-      <View
-        style={[
-          styles.sosCard,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <SOSButton
-          active={safetyState === 'sos_active'}
-          onTrigger={handleTriggerSos}
-        />
-      </View>
-
-      {/* Quick Actions Grid */}
-      <SectionHeader title="Quick Actions" />
-      <View style={styles.quickGrid}>
-        <Pressable
-          onPress={() => navigation.navigate('StartTrip')}
-          style={({ pressed }) => [
-            styles.quickCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <View style={[styles.quickIcon, { backgroundColor: colors.primarySoft }]}>
-            <Ionicons name="walk" size={20} color={colors.primary} />
-          </View>
-          <Text style={[typography.bodyStrong, { color: colors.text }]}>Start Trip</Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>ETA & alerts</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => {
-            if (activeTrip) {
-              checkInTrip(activeTrip.id);
-            } else {
-              recordCheckpoint('Quick Safety Check-In');
-            }
-          }}
-          style={({ pressed }) => [
-            styles.quickCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <View style={[styles.quickIcon, { backgroundColor: colors.safeSoft }]}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.safe} />
-          </View>
-          <Text style={[typography.bodyStrong, { color: colors.text }]}>I&apos;m Safe</Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>Drop pin</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => navigation.navigate('ReportIncident', { presetLocation: latestPoint.label })}
-          style={({ pressed }) => [
-            styles.quickCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <View style={[styles.quickIcon, { backgroundColor: colors.warningSoft }]}>
-            <Ionicons name="document-text" size={20} color={colors.warning} />
-          </View>
-          <Text style={[typography.bodyStrong, { color: colors.text }]}>Log Incident</Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>Add trace note</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={handleShareLocation}
-          style={({ pressed }) => [
-            styles.quickCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <View style={[styles.quickIcon, { backgroundColor: colors.infoSoft }]}>
-            <Ionicons name="share-social" size={20} color={colors.info} />
-          </View>
-          <Text style={[typography.bodyStrong, { color: colors.text }]}>Share Pin</Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>Send coords</Text>
-        </Pressable>
-      </View>
-
-      {/* Active Trip Card */}
+      {/* Active Trip Summary */}
       {activeTrip ? (
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
+        <SurfaceCard>
           <SectionHeader
             title="Current SafeTrip"
             actionLabel="Details"
             onActionPress={() => navigation.navigate('TripDetail', { tripId: activeTrip.id })}
           />
           <View style={styles.tripHeader}>
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: 3 }}>
               <Text style={[typography.subheading, { color: colors.text }]}>
                 {activeTrip.title}
               </Text>
@@ -295,10 +267,10 @@ export function HomeScreen() {
               style={{ flex: 1 }}
             />
           </View>
-        </View>
+        </SurfaceCard>
       ) : null}
 
-      {/* Safety Overview Metrics */}
+      {/* Calm 2-Column Overview Metrics */}
       <View style={styles.metricsRow}>
         <MetricCard
           icon="people"
@@ -312,53 +284,62 @@ export function HomeScreen() {
           icon="alert-circle"
           label="Open Logs"
           value={`${openIncidentsCount}`}
-          subtitle="Active incident items"
+          subtitle="Tracked incidents"
           tone={openIncidentsCount > 0 ? 'warning' : 'safe'}
           onPress={() => navigation.navigate('LogTab')}
         />
       </View>
 
       {/* Trusted Circle Preview */}
-      <SectionHeader
-        title="Trusted Circle"
-        actionLabel="Manage"
-        onActionPress={() => navigation.navigate('CircleTab')}
-      />
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {topContacts.map((contact, idx) => (
-          <View
-            key={contact.id}
-            style={[
-              styles.contactRow,
-              idx > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.md },
-            ]}
-          >
-            <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
-              <Text style={[typography.bodyStrong, { color: colors.primary }]}>
-                {getInitials(contact.name)}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>{contact.name}</Text>
-              <Text style={[typography.caption, { color: colors.textMuted }]}>
-                {contact.relationship} · {contact.priority.toUpperCase()}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Call ${contact.name}`}
-              onPress={() => handleCallContact(contact.phone)}
-              style={[styles.callBtn, { backgroundColor: colors.safeSoft }]}
+      <View style={styles.sectionBlock}>
+        <SectionHeader
+          title="Trusted Circle"
+          actionLabel="Manage"
+          onActionPress={() => navigation.navigate('CircleTab')}
+        />
+        <SurfaceCard>
+          {topContacts.map((contact, idx) => (
+            <View
+              key={contact.id}
+              style={[
+                styles.contactRow,
+                idx > 0 && {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: colors.border,
+                  paddingTop: spacing.md,
+                },
+              ]}
             >
-              <Ionicons name="call" size={16} color={colors.safe} />
-            </Pressable>
-          </View>
-        ))}
+              <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+                <Text style={[typography.bodyStrong, { color: colors.primary }]}>
+                  {getInitials(contact.name)}
+                </Text>
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[typography.bodyStrong, { color: colors.text }]}>{contact.name}</Text>
+                <Text style={[typography.caption, { color: colors.textMuted }]}>
+                  {contact.relationship} · {contact.priority.toUpperCase()}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Call ${contact.name}`}
+                onPress={() => handleCallContact(contact.phone)}
+                style={({ pressed }) => [
+                  styles.callBtn,
+                  { backgroundColor: colors.safeSoft, opacity: pressed ? 0.72 : 1 },
+                ]}
+              >
+                <Ionicons name="call" size={16} color={colors.safe} />
+              </Pressable>
+            </View>
+          ))}
+        </SurfaceCard>
       </View>
 
       {/* Recent Incident Trace */}
       {recentIncidents.length > 0 ? (
-        <>
+        <View style={styles.sectionBlock}>
           <SectionHeader
             title="Recent Incidents"
             actionLabel="View All"
@@ -366,57 +347,49 @@ export function HomeScreen() {
           />
           <View style={styles.listStack}>
             {recentIncidents.map((inc) => (
-              <Pressable
+              <SurfaceCard
                 key={inc.id}
+                padding="md"
                 onPress={() => navigation.navigate('IncidentDetail', { incidentId: inc.id })}
-                style={({ pressed }) => [
-                  styles.incidentRow,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                    opacity: pressed ? 0.85 : 1,
-                  },
-                ]}
               >
-                <View style={{ flex: 1, gap: 4 }}>
-                  <View style={styles.bannerTop}>
-                    <StatusBadge
-                      label={inc.severity.toUpperCase()}
-                      tone={
-                        inc.severity === 'critical' || inc.severity === 'high'
-                          ? 'danger'
-                          : inc.severity === 'medium'
-                            ? 'warning'
-                            : 'safe'
-                      }
-                    />
-                    <Text style={[typography.micro, { color: colors.textMuted }]}>
-                      {formatRelativeTime(inc.createdAt)}
+                <View style={styles.incidentContent}>
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <View style={styles.bannerTop}>
+                      <StatusBadge
+                        label={inc.severity.toUpperCase()}
+                        tone={
+                          inc.severity === 'critical' || inc.severity === 'high'
+                            ? 'danger'
+                            : inc.severity === 'medium'
+                              ? 'warning'
+                              : 'safe'
+                        }
+                      />
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        {formatRelativeTime(inc.createdAt)}
+                      </Text>
+                    </View>
+                    <Text style={[typography.subheading, { color: colors.text }]} numberOfLines={1}>
+                      {inc.title}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
+                      {inc.locationLabel}
                     </Text>
                   </View>
-                  <Text style={[typography.bodyStrong, { color: colors.text }]} numberOfLines={1}>
-                    {inc.title}
-                  </Text>
-                  <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
-                    {inc.locationLabel}
-                  </Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-              </Pressable>
+              </SurfaceCard>
             ))}
           </View>
-        </>
+        </View>
       ) : null}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  statusBanner: {
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.xs,
+  sectionBlock: {
+    gap: spacing.md,
   },
   bannerTop: {
     flexDirection: 'row',
@@ -424,18 +397,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  locationChip: {
+  statusCopy: {
+    gap: 4,
+  },
+  locationPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    marginTop: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   sosCard: {
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
     alignItems: 'center',
+    paddingVertical: spacing.xxl,
   },
   quickGrid: {
     flexDirection: 'row',
@@ -443,26 +419,20 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   quickCard: {
-    width: '47.5%',
+    width: '47%',
     flexGrow: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 4,
   },
   quickIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
-  },
-  card: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.md,
   },
   tripHeader: {
     flexDirection: 'row',
@@ -483,28 +453,25 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   callBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
   listStack: {
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  incidentRow: {
+  incidentContent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.md,
   },
 });
