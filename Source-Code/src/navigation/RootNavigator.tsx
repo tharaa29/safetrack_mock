@@ -30,6 +30,7 @@ import { PlatformGuidesScreen } from '../screens/platforms/PlatformGuidesScreen'
 import { ProgressScreen } from '../screens/progress/ProgressScreen';
 import { QuizScreen } from '../screens/quiz/QuizScreen';
 import { RealExamplesScreen } from '../screens/examples/RealExamplesScreen';
+import { RecordBuilderScreen } from '../screens/builder/RecordBuilderScreen';
 import { RightsScreen } from '../screens/rights/RightsScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
@@ -166,6 +167,11 @@ export function RootNavigator() {
             <RootStack.Screen name="RealExamples" component={RealExamplesScreen} />
             <RootStack.Screen name="Quiz" component={QuizScreen} />
             <RootStack.Screen name="MissingProofGame" component={MissingProofGameScreen} />
+            <RootStack.Screen
+              name="RecordBuilder"
+              component={RecordBuilderScreen}
+              options={{ presentation: 'modal' }}
+            />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />

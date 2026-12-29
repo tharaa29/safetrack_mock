@@ -46,8 +46,8 @@ export function IncidentsScreen() {
         subtitle={`${snapshot.incidents.length} documented event(s)`}
         rightAction={{
           icon: 'add',
-          label: 'Log new incident',
-          onPress: () => navigation.navigate('ReportIncident', { presetLocation: latestPoint.label }),
+          label: 'Open guided record builder',
+          onPress: () => navigation.navigate('RecordBuilder'),
         }}
       />
 

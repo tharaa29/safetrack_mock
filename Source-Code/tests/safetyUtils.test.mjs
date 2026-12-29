@@ -8,6 +8,7 @@ import dashboardPkg from '../.test-build/utils/dashboard.js';
 import searchPkg from '../.test-build/utils/search.js';
 import quizPkg from '../.test-build/data/quizData.js';
 import missingProofPkg from '../.test-build/data/missingProofData.js';
+import recordBuilderPkg from '../.test-build/utils/recordBuilder.js';
 
 const {
   formatCoordinates,
@@ -37,6 +38,7 @@ const {
 const { searchCatalog } = searchPkg;
 const { calculateQuizScore, QUIZ_QUESTIONS } = quizPkg;
 const { evaluateMissingProofSelection, MISSING_PROOF_SCENARIOS } = missingProofPkg;
+const { calculateRecordCompleteness, formatRecordDescription } = recordBuilderPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -310,4 +312,44 @@ test('evaluateMissingProofSelection scores hits, misses, and false positives', (
   assert.equal(partialWithFp.hits.length, 1);
   assert.equal(partialWithFp.falsePositives.length, 1);
   assert.ok(partialWithFp.accuracyPercent < 50);
+});
+
+test('recordBuilder computes completeness and formats structured report text', () => {
+  const fullDraft = {
+    title: 'Instagram DM Harassment',
+    category: 'harassment',
+    severity: 'high',
+    platform: 'Instagram',
+    senderHandle: '@example_sender',
+    directUrl: 'https://instagram.com/example_sender',
+    incidentDate: '2026-12-29',
+    incidentTime: '2:30 PM',
+    witnesses: 'Priya',
+    description: 'Received repeated intimidating messages after blocking previous account.',
+    actionsTaken: ['Blocked', 'Reported In-App'],
+    ticketId: 'IG-48291',
+    evidenceChecks: ['uncropped_ss', 'url_copied'],
+    evidenceNotes: 'Saved in SafeTrace folder',
+    isPrivate: true,
+    notifyPrimaryContacts: false,
+  };
+
+  const complete = calculateRecordCompleteness(fullDraft);
+  assert.equal(complete.percent, 100);
+  assert.equal(complete.missingHints.length, 0);
+
+  const formatted = formatRecordDescription(fullDraft);
+  assert.match(formatted, /Platform: Instagram/);
+  assert.match(formatted, /@example_sender/);
+  assert.match(formatted, /IG-48291/);
+  assert.match(formatted, /Unedited full-screen screenshot saved/);
+
+  const sparse = calculateRecordCompleteness({
+    ...fullDraft,
+    senderHandle: '',
+    directUrl: '',
+    evidenceChecks: [],
+  });
+  assert.ok(sparse.percent < 70);
+  assert.equal(sparse.missingHints.length, 3);
 });

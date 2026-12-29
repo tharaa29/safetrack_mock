@@ -242,18 +242,10 @@ export function EvidenceGuideScreen() {
       {/* Action Buttons */}
       <View style={styles.footer}>
         <PrimaryButton
-          label="Log Incident With Template"
+          label="Open Guided Record Builder"
           icon="document-text-outline"
           fullWidth
-          onPress={() =>
-            navigation.navigate('ReportIncident', {
-              presetLocation: latestPoint.label,
-              presetTitle: 'Evidence Log Entry',
-              presetCategory: 'harassment',
-              presetDescription:
-                'Platform & Direct URL: \nAccount Handle: \nDate / Time / Time Zone: \nUnedited Screenshot Saved (Yes/No): \nSummary of Event: ',
-            })
-          }
+          onPress={() => navigation.navigate('RecordBuilder')}
         />
         <PrimaryButton
           label="Open Saved Activity Log"

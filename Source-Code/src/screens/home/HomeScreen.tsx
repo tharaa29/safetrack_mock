@@ -170,12 +170,11 @@ export function HomeScreen() {
   const quickActions = [
     {
       label: 'Log Incident',
-      sub: 'Document event',
+      sub: 'Guided builder',
       icon: 'document-text' as const,
       bg: colors.warningSoft,
       fg: colors.warning,
-      onPress: () =>
-        navigation.navigate('ReportIncident', { presetLocation: latestPoint.label }),
+      onPress: () => navigation.navigate('RecordBuilder'),
     },
     {
       label: "I'm Safe",

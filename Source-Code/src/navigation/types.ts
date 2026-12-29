@@ -28,6 +28,7 @@ export type RootStackParamList = {
   RealExamples: undefined;
   Quiz: undefined;
   MissingProofGame: undefined;
+  RecordBuilder: undefined;
   CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;
