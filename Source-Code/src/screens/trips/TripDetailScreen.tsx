@@ -26,7 +26,10 @@ export function TripDetailScreen() {
   const { snapshot, checkInTrip, extendTripEta, endTrip, startSos } = useSafeTrace();
   const [checkInNote, setCheckInNote] = useState('');
 
-  const trip = snapshot.trips.find((t) => t.id === route.params.tripId);
+  const tripId = route.params?.tripId;
+  const trip = tripId
+    ? snapshot.trips.find((t) => t.id === tripId)
+    : undefined;
 
   if (!trip) {
     return (

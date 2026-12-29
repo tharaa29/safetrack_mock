@@ -28,7 +28,9 @@ export function CategoryDetailScreen() {
   const { colors, isDark } = useTheme();
   const { latestPoint } = useSafeTrace();
 
-  const category = getCategoryById(route.params.categoryId);
+  const category = route.params?.categoryId
+    ? getCategoryById(route.params.categoryId)
+    : undefined;
   const items = useMemo(
     () => (category ? getItemsForCategory(category.id) : []),
     [category]

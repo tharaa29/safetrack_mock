@@ -435,7 +435,7 @@ npx eas-cli build --platform android --profile preview
 ```
 The `preview` profile runs `:app:assembleDebug` and returns a direct download link for the `.apk` file. Save it to `apk/safetrace-1.0.0-debug.apk`.
 
-*(For a standalone release APK, use `--profile release-apk`; for a Play Store AAB, use `--profile production`.)*
+*(For a signed standalone release APK, use `--profile release-apk` and save it to `release/SafeTrace-1.0.0-release.apk`; for a Play Store AAB, use `--profile production`.)*
 
 **Option B: Local Android Build (Requires JDK 17 + Android Studio/SDK)**
 ```powershell

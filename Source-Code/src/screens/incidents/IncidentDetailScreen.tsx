@@ -48,7 +48,10 @@ export function IncidentDetailScreen() {
     deleteIncident,
   } = useSafeTrace();
 
-  const incident = snapshot.incidents.find((item) => item.id === route.params.incidentId);
+  const incidentId = route.params?.incidentId;
+  const incident = incidentId
+    ? snapshot.incidents.find((item) => item.id === incidentId)
+    : undefined;
 
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(incident?.title ?? '');
