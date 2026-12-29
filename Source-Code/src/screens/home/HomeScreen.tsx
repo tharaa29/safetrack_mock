@@ -348,7 +348,29 @@ export function HomeScreen() {
         </View>
       </View>
 
-      {/* Quick Categories Strip */}
+      {/* Online Harassment Awareness Banner */}
+      <SurfaceCard
+        tone="primary"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('Awareness')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.awarenessIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="school-outline" size={22} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Online Harassment Awareness
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Learn about harassment, cyberbullying, impersonation, doxxing & unwanted contact.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+      </SurfaceCard>
+
+      {/* Explore Categories Strip */}
       <View style={styles.sectionBlock}>
         <SectionHeader
           title="Explore Categories"
@@ -753,6 +775,18 @@ const styles = StyleSheet.create({
   categoriesRow: {
     gap: spacing.sm + 2,
     paddingRight: spacing.sm,
+  },
+  awarenessBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  awarenessIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   categoryPill: {
     flexDirection: 'row',
