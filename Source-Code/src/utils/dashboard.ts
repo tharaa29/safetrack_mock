@@ -137,3 +137,65 @@ export function buildRecentActivities(
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, limit);
 }
+
+export interface ActivityCompletionInput {
+  awarenessRead: number;
+  awarenessTotal: number;
+  platformReviewed: number;
+  platformTotal: number;
+  checklistDone: number;
+  checklistTotal: number;
+  evidenceStepsDone: number;
+  evidenceStepsTotal: number;
+  quizBestPercent: number;
+  gameBestPercent: number;
+  readinessPercent: number;
+}
+
+export interface ActivityCompletionSummary {
+  guidesCompleted: number;
+  guidesTotal: number;
+  awarenessPercent: number;
+  platformPercent: number;
+  checklistPercent: number;
+  evidenceStepsPercent: number;
+  overallPercent: number;
+}
+
+function toPct(done: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.min(100, Math.round((done / total) * 100));
+}
+
+export function computeOverallActivityProgress(
+  input: ActivityCompletionInput
+): ActivityCompletionSummary {
+  const awarenessPercent = toPct(input.awarenessRead, input.awarenessTotal);
+  const platformPercent = toPct(input.platformReviewed, input.platformTotal);
+  const checklistPercent = toPct(input.checklistDone, input.checklistTotal);
+  const evidenceStepsPercent = toPct(input.evidenceStepsDone, input.evidenceStepsTotal);
+
+  const pillars = [
+    awarenessPercent,
+    platformPercent,
+    checklistPercent,
+    evidenceStepsPercent,
+    Math.min(100, Math.max(0, Math.round(input.quizBestPercent))),
+    Math.min(100, Math.max(0, Math.round(input.gameBestPercent))),
+    Math.min(100, Math.max(0, Math.round(input.readinessPercent))),
+  ];
+
+  const overallPercent = Math.round(
+    pillars.reduce((sum, val) => sum + val, 0) / pillars.length
+  );
+
+  return {
+    guidesCompleted: input.awarenessRead + input.platformReviewed,
+    guidesTotal: input.awarenessTotal + input.platformTotal,
+    awarenessPercent,
+    platformPercent,
+    checklistPercent,
+    evidenceStepsPercent,
+    overallPercent,
+  };
+}

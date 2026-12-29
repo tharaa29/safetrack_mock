@@ -33,6 +33,7 @@ const {
 } = safetyPkg;
 const {
   buildRecentActivities,
+  computeOverallActivityProgress,
   computeSafetyProgress,
   getTimeGreeting,
 } = dashboardPkg;
@@ -373,4 +374,28 @@ test('evidenceChecklist computes progress and builds shareable summary', () => {
   assert.match(summary, /SafeTrace Evidence Checklist \(4\/15 · 27%\)/);
   assert.match(summary, /\[x\] Full-screen capture saved uncropped/);
   assert.match(summary, /\[ \] Direct post, comment, or thread URL saved/);
+});
+
+test('computeOverallActivityProgress aggregates guide, quiz, game, and checklist stats', () => {
+  const result = computeOverallActivityProgress({
+    awarenessRead: 5,
+    awarenessTotal: 5,
+    platformReviewed: 3,
+    platformTotal: 6,
+    checklistDone: 15,
+    checklistTotal: 15,
+    evidenceStepsDone: 6,
+    evidenceStepsTotal: 12,
+    quizBestPercent: 80,
+    gameBestPercent: 90,
+    readinessPercent: 100,
+  });
+
+  assert.equal(result.guidesCompleted, 8);
+  assert.equal(result.guidesTotal, 11);
+  assert.equal(result.awarenessPercent, 100);
+  assert.equal(result.platformPercent, 50);
+  assert.equal(result.checklistPercent, 100);
+  assert.equal(result.evidenceStepsPercent, 50);
+  assert.equal(result.overallPercent, 81);
 });

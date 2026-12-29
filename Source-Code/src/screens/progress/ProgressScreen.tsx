@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,26 +14,220 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { SurfaceCard } from '../../components/SurfaceCard';
 import { useSafeTrace } from '../../context/SafeTraceContext';
 import { useTheme } from '../../context/ThemeContext';
+import { AWARENESS_MODULES } from '../../data/awarenessModules';
+import { EVIDENCE_CHECKLIST_SECTIONS } from '../../data/evidenceChecklistData';
+import { EVIDENCE_PHASES } from '../../data/evidenceGuideData';
+import { PLATFORM_GUIDES } from '../../data/platformGuidesData';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
 import { radius, spacing, typography } from '../../theme';
-import { computeSafetyProgress } from '../../utils/dashboard';
+import {
+  computeOverallActivityProgress,
+  computeSafetyProgress,
+} from '../../utils/dashboard';
 
 type Nav = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'ProgressTab'>,
   NativeStackNavigationProp<RootStackParamList>
 >;
 
+interface TrackedStats {
+  awarenessRead: number;
+  platformReviewed: number;
+  evidenceStepsDone: number;
+  checklistDone: number;
+  quizAttempts: number;
+  quizBestPercent: number;
+  quizLastPercent: number | null;
+  gamesPlayed: number;
+  gamePerfectRounds: number;
+  gameBestAccuracy: number;
+}
+
+const DEFAULT_STATS: TrackedStats = {
+  awarenessRead: 0,
+  platformReviewed: 0,
+  evidenceStepsDone: 0,
+  checklistDone: 0,
+  quizAttempts: 0,
+  quizBestPercent: 0,
+  quizLastPercent: null,
+  gamesPlayed: 0,
+  gamePerfectRounds: 0,
+  gameBestAccuracy: 0,
+};
+
+function safeArrayLength(raw: string | null): number {
+  if (!raw) return 0;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function ProgressScreen() {
   const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
   const { snapshot, latestPoint } = useSafeTrace();
+  const [tracked, setTracked] = useState<TrackedStats>(DEFAULT_STATS);
 
-  const progress = useMemo(() => computeSafetyProgress(snapshot), [snapshot]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      AsyncStorage.multiGet([
+        '@safetrace/awareness_read_v1',
+        '@safetrace/platform_guides_reviewed_v1',
+        '@safetrace/evidence_checklist_v1',
+        '@safetrace/standalone_evidence_checklist_v1',
+        '@safetrace/quiz_stats_v1',
+        '@safetrace/missing_proof_stats_v1',
+      ])
+        .then((pairs) => {
+          if (!active) return;
+          const map = new Map(pairs);
+
+          let quizAttempts = 0;
+          let quizBestPercent = 0;
+          let quizLastPercent: number | null = null;
+          const quizRaw = map.get('@safetrace/quiz_stats_v1');
+          if (quizRaw) {
+            try {
+              const q = JSON.parse(quizRaw);
+              if (typeof q.attempts === 'number') quizAttempts = q.attempts;
+              if (typeof q.bestPercent === 'number') quizBestPercent = q.bestPercent;
+              if (typeof q.lastPercent === 'number') quizLastPercent = q.lastPercent;
+            } catch {
+              // ignore malformed stats
+            }
+          }
+
+          let gamesPlayed = 0;
+          let gamePerfectRounds = 0;
+          let gameBestAccuracy = 0;
+          const gameRaw = map.get('@safetrace/missing_proof_stats_v1');
+          if (gameRaw) {
+            try {
+              const g = JSON.parse(gameRaw);
+              if (typeof g.gamesPlayed === 'number') gamesPlayed = g.gamesPlayed;
+              if (typeof g.perfectRounds === 'number') gamePerfectRounds = g.perfectRounds;
+              if (typeof g.bestAccuracy === 'number') gameBestAccuracy = g.bestAccuracy;
+            } catch {
+              // ignore malformed stats
+            }
+          }
+
+          setTracked({
+            awarenessRead: safeArrayLength(map.get('@safetrace/awareness_read_v1') ?? null),
+            platformReviewed: safeArrayLength(
+              map.get('@safetrace/platform_guides_reviewed_v1') ?? null
+            ),
+            evidenceStepsDone: safeArrayLength(
+              map.get('@safetrace/evidence_checklist_v1') ?? null
+            ),
+            checklistDone: safeArrayLength(
+              map.get('@safetrace/standalone_evidence_checklist_v1') ?? null
+            ),
+            quizAttempts,
+            quizBestPercent,
+            quizLastPercent,
+            gamesPlayed,
+            gamePerfectRounds,
+            gameBestAccuracy,
+          });
+        })
+        .catch(() => undefined);
+
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
+  const readiness = useMemo(() => computeSafetyProgress(snapshot), [snapshot]);
+
+  const evidenceStepsTotal = useMemo(
+    () => EVIDENCE_PHASES.reduce((sum, phase) => sum + phase.steps.length, 0),
+    []
+  );
+  const checklistTotal = useMemo(
+    () => EVIDENCE_CHECKLIST_SECTIONS.reduce((sum, sec) => sum + sec.items.length, 0),
+    []
+  );
+
+  const activitySummary = useMemo(
+    () =>
+      computeOverallActivityProgress({
+        awarenessRead: tracked.awarenessRead,
+        awarenessTotal: AWARENESS_MODULES.length,
+        platformReviewed: tracked.platformReviewed,
+        platformTotal: PLATFORM_GUIDES.length,
+        checklistDone: tracked.checklistDone,
+        checklistTotal,
+        evidenceStepsDone: tracked.evidenceStepsDone,
+        evidenceStepsTotal,
+        quizBestPercent: tracked.quizBestPercent,
+        gameBestPercent: tracked.gameBestAccuracy,
+        readinessPercent: readiness.percent,
+      }),
+    [tracked, checklistTotal, evidenceStepsTotal, readiness.percent]
+  );
 
   const totalIncidents = snapshot.incidents.length;
   const openCount = snapshot.incidents.filter((i) => i.status === 'open').length;
   const monitoringCount = snapshot.incidents.filter((i) => i.status === 'monitoring').length;
   const resolvedCount = snapshot.incidents.filter((i) => i.status === 'resolved').length;
+
+  const activityBars = [
+    {
+      label: 'Awareness Lessons',
+      detail: `${tracked.awarenessRead}/${AWARENESS_MODULES.length} completed`,
+      percent: activitySummary.awarenessPercent,
+      color: colors.primary,
+      onPress: () => navigation.navigate('Awareness'),
+    },
+    {
+      label: 'Platform Guides',
+      detail: `${tracked.platformReviewed}/${PLATFORM_GUIDES.length} reviewed`,
+      percent: activitySummary.platformPercent,
+      color: colors.info,
+      onPress: () => navigation.navigate('PlatformGuides'),
+    },
+    {
+      label: 'Evidence Checklist',
+      detail: `${tracked.checklistDone}/${checklistTotal} checked`,
+      percent: activitySummary.checklistPercent,
+      color: colors.safe,
+      onPress: () => navigation.navigate('EvidenceChecklist'),
+    },
+    {
+      label: 'Evidence Guide Steps',
+      detail: `${tracked.evidenceStepsDone}/${evidenceStepsTotal} completed`,
+      percent: activitySummary.evidenceStepsPercent,
+      color: colors.warning,
+      onPress: () => navigation.navigate('EvidenceGuide'),
+    },
+    {
+      label: 'Interactive Safety Quiz',
+      detail:
+        tracked.quizAttempts > 0
+          ? `Best ${tracked.quizBestPercent}% · ${tracked.quizAttempts} attempt(s)`
+          : 'Not started yet',
+      percent: tracked.quizBestPercent,
+      color: colors.safe,
+      onPress: () => navigation.navigate('Quiz'),
+    },
+    {
+      label: 'Spot the Missing Proof',
+      detail:
+        tracked.gamesPlayed > 0
+          ? `Best ${tracked.gameBestAccuracy}% · ${tracked.gamesPlayed} run(s)`
+          : 'Not started yet',
+      percent: tracked.gameBestAccuracy,
+      color: colors.danger,
+      onPress: () => navigation.navigate('MissingProofGame'),
+    },
+  ];
 
   const statusBars = [
     { label: 'Open', count: openCount, color: colors.warning },
@@ -43,8 +238,7 @@ export function ProgressScreen() {
   const handleMilestonePress = (stepId: string) => {
     if (stepId === 'contact') navigation.navigate('Circle');
     else if (stepId === 'profile') navigation.navigate('Settings');
-    else if (stepId === 'incident')
-      navigation.navigate('ReportIncident', { presetLocation: latestPoint.label });
+    else if (stepId === 'incident') navigation.navigate('RecordBuilder');
     else if (stepId === 'checkpoint') navigation.navigate('Trace');
     else navigation.navigate('Trips');
   };
@@ -53,7 +247,7 @@ export function ProgressScreen() {
     <ScreenContainer>
       <AppHeader
         title="Progress"
-        subtitle="Your safety readiness & documentation overview"
+        subtitle="Completed guides, quiz scores & saved records"
         rightAction={{
           icon: 'person-circle-outline',
           label: 'Open profile and settings',
@@ -61,29 +255,53 @@ export function ProgressScreen() {
         }}
       />
 
-      {/* Readiness Score Hero */}
-      <SurfaceCard tone="primary" elevated={false} padding="lg">
+      {/* Overall Activity Completion Hero */}
+      <SurfaceCard
+        tone={activitySummary.overallPercent >= 80 ? 'safe' : 'primary'}
+        elevated={false}
+        padding="lg"
+      >
         <View style={styles.rowBetween}>
           <View style={{ flex: 1, gap: 4 }}>
             <StatusBadge
-              label={progress.percent === 100 ? 'FULLY PREPARED' : 'IN PROGRESS'}
-              tone={progress.percent === 100 ? 'safe' : 'primary'}
+              label={
+                activitySummary.overallPercent >= 100
+                  ? 'ALL ACTIVITIES COMPLETE'
+                  : 'OVERALL PROGRESS'
+              }
+              tone={activitySummary.overallPercent >= 80 ? 'safe' : 'primary'}
               dot
             />
             <Text style={[typography.title, { color: colors.text }]}>
-              Safety Readiness
+              Activity Completion
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              {progress.nextStepLabel}
+              Combined across guides, checklists, quizzes, and saved safety records.
             </Text>
           </View>
-          <View style={[styles.scoreRing, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
-            <Text style={[typography.title, typography.tabular, { color: colors.primary }]}>
-              {progress.percent}%
+          <View
+            style={[
+              styles.scoreRing,
+              {
+                backgroundColor: colors.surface,
+                borderColor:
+                  activitySummary.overallPercent >= 80 ? colors.safe : colors.primary,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                typography.title,
+                typography.tabular,
+                {
+                  color:
+                    activitySummary.overallPercent >= 80 ? colors.safe : colors.primary,
+                },
+              ]}
+            >
+              {activitySummary.overallPercent}%
             </Text>
-            <Text style={[typography.micro, { color: colors.textMuted }]}>
-              {progress.completedCount}/{progress.totalCount}
-            </Text>
+            <Text style={[typography.micro, { color: colors.textMuted }]}>TOTAL</Text>
           </View>
         </View>
 
@@ -92,39 +310,112 @@ export function ProgressScreen() {
             style={[
               styles.progressFill,
               {
-                width: `${Math.max(progress.percent, 4)}%`,
-                backgroundColor: progress.percent === 100 ? colors.safe : colors.primary,
+                width: `${
+                  activitySummary.overallPercent > 0
+                    ? Math.max(activitySummary.overallPercent, 6)
+                    : 0
+                }%`,
+                backgroundColor:
+                  activitySummary.overallPercent >= 80 ? colors.safe : colors.primary,
               },
             ]}
           />
         </View>
       </SurfaceCard>
 
-      {/* Key Metrics */}
+      {/* 2x2 Key Stats Grid */}
       <View style={styles.metricsRow}>
         <MetricCard
-          icon="document-text"
-          label="Saved Logs"
-          value={`${totalIncidents}`}
-          subtitle={`${resolvedCount} resolved`}
+          icon="book"
+          label="Guides Read"
+          value={`${activitySummary.guidesCompleted}/${activitySummary.guidesTotal}`}
+          subtitle="Lessons & platforms"
           tone="primary"
-          onPress={() => navigation.navigate('ActivityTab')}
+          onPress={() => navigation.navigate('GuidesTab')}
         />
         <MetricCard
-          icon="people"
-          label="Safety Circle"
-          value={`${snapshot.contacts.length}`}
-          subtitle={`${progress.sosReadyContactsCount} SOS-ready`}
+          icon="trophy"
+          label="Quiz Best"
+          value={`${tracked.quizBestPercent}%`}
+          subtitle={
+            tracked.quizLastPercent !== null
+              ? `Last: ${tracked.quizLastPercent}% · ${tracked.quizAttempts} run(s)`
+              : 'Tap to take quiz'
+          }
           tone="safe"
-          onPress={() => navigation.navigate('Circle')}
+          onPress={() => navigation.navigate('Quiz')}
         />
       </View>
 
-      {/* Milestones Checklist */}
+      <View style={styles.metricsRow}>
+        <MetricCard
+          icon="document-text"
+          label="Saved Records"
+          value={`${totalIncidents}`}
+          subtitle={`${resolvedCount} resolved`}
+          tone="warning"
+          onPress={() => navigation.navigate('ActivityTab')}
+        />
+        <MetricCard
+          icon="search-circle"
+          label="Missing Proof"
+          value={`${tracked.gameBestAccuracy}%`}
+          subtitle={`${tracked.gamePerfectRounds} perfect round(s)`}
+          tone="info"
+          onPress={() => navigation.navigate('MissingProofGame')}
+        />
+      </View>
+
+      {/* Activity Completion Percentages */}
       <View style={styles.sectionBlock}>
-        <SectionHeader title="Readiness Checklist" />
+        <SectionHeader title="Activity Completion" />
+        <SurfaceCard padding="lg">
+          {activityBars.map((bar, idx) => (
+            <Pressable
+              key={bar.label}
+              onPress={bar.onPress}
+              style={({ pressed }) => [
+                styles.barGroup,
+                idx > 0 && {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: colors.border,
+                  paddingTop: spacing.md,
+                },
+                { opacity: pressed ? 0.72 : 1 },
+              ]}
+            >
+              <View style={styles.rowBetween}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[typography.bodyStrong, { color: colors.text }]}>{bar.label}</Text>
+                  <Text style={[typography.caption, { color: colors.textMuted }]}>
+                    {bar.detail}
+                  </Text>
+                </View>
+                <Text style={[typography.subheading, typography.tabular, { color: bar.color }]}>
+                  {bar.percent}%
+                </Text>
+              </View>
+              <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>
+                <View
+                  style={[
+                    styles.barFill,
+                    {
+                      width: `${bar.percent > 0 ? Math.max(bar.percent, 6) : 0}%`,
+                      backgroundColor: bar.color,
+                    },
+                  ]}
+                />
+              </View>
+            </Pressable>
+          ))}
+        </SurfaceCard>
+      </View>
+
+      {/* Readiness Checklist */}
+      <View style={styles.sectionBlock}>
+        <SectionHeader title={`Safety Readiness (${readiness.percent}%)`} />
         <SurfaceCard padding="md">
-          {progress.steps.map((step, index) => (
+          {readiness.steps.map((step, index) => (
             <Pressable
               key={step.id}
               onPress={() => handleMilestonePress(step.id)}
@@ -174,7 +465,7 @@ export function ProgressScreen() {
       {/* Documentation Breakdown */}
       <View style={styles.sectionBlock}>
         <SectionHeader
-          title="Incident Log Breakdown"
+          title="Saved Record Status"
           actionLabel="View Activity"
           onActionPress={() => navigation.navigate('ActivityTab')}
         />
@@ -208,29 +499,29 @@ export function ProgressScreen() {
 
       {/* Safety Tools Hub */}
       <View style={styles.sectionBlock}>
-        <SectionHeader title="Safety Tools" />
+        <SectionHeader title="Quick Launch" />
         <View style={styles.toolsList}>
-          <SurfaceCard padding="md" onPress={() => navigation.navigate('Trace')} style={styles.toolRow}>
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('RecordBuilder')} style={styles.toolRow}>
             <View style={[styles.toolIcon, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="navigate-circle-outline" size={22} color={colors.primary} />
+              <Ionicons name="document-text-outline" size={22} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>Live Trace Map</Text>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Guided Record Builder</Text>
               <Text style={[typography.caption, { color: colors.textMuted }]}>
-                {snapshot.tracePoints.length} breadcrumb pin(s) saved offline
+                Build a structured record near {latestPoint.label}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </SurfaceCard>
 
-          <SurfaceCard padding="md" onPress={() => navigation.navigate('Trips')} style={styles.toolRow}>
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('Trace')} style={styles.toolRow}>
             <View style={[styles.toolIcon, { backgroundColor: colors.infoSoft }]}>
-              <Ionicons name="walk-outline" size={22} color={colors.info} />
+              <Ionicons name="navigate-circle-outline" size={22} color={colors.info} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>SafeTrips</Text>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Live Trace Map</Text>
               <Text style={[typography.caption, { color: colors.textMuted }]}>
-                {progress.completedTripsCount} completed journey(s)
+                {snapshot.tracePoints.length} breadcrumb pin(s) saved offline
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -243,46 +534,7 @@ export function ProgressScreen() {
             <View style={{ flex: 1 }}>
               <Text style={[typography.bodyStrong, { color: colors.text }]}>Safety Circle</Text>
               <Text style={[typography.caption, { color: colors.textMuted }]}>
-                Manage trusted contacts & quick call/SMS
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </SurfaceCard>
-
-          <SurfaceCard padding="md" onPress={() => navigation.navigate('Quiz')} style={styles.toolRow}>
-            <View style={[styles.toolIcon, { backgroundColor: colors.warningSoft }]}>
-              <Ionicons name="help-circle-outline" size={22} color={colors.warning} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>Interactive Safety Quiz</Text>
-              <Text style={[typography.caption, { color: colors.textMuted }]}>
-                Check your digital safety & evidence skills
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </SurfaceCard>
-
-          <SurfaceCard padding="md" onPress={() => navigation.navigate('MissingProofGame')} style={styles.toolRow}>
-            <View style={[styles.toolIcon, { backgroundColor: colors.dangerSoft }]}>
-              <Ionicons name="search-circle-outline" size={22} color={colors.danger} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>Spot the Missing Proof</Text>
-              <Text style={[typography.caption, { color: colors.textMuted }]}>
-                Identify missing evidence in sample records
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </SurfaceCard>
-
-          <SurfaceCard padding="md" onPress={() => navigation.navigate('EvidenceChecklist')} style={styles.toolRow}>
-            <View style={[styles.toolIcon, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="checkbox-outline" size={22} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyStrong, { color: colors.text }]}>Evidence Checklist</Text>
-              <Text style={[typography.caption, { color: colors.textMuted }]}>
-                Track screenshots, URLs, timestamps & backups
+                {snapshot.contacts.length} contact(s) · {readiness.sosReadyContactsCount} SOS-ready
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -304,10 +556,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   scoreRing: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    borderWidth: 2.5,
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
