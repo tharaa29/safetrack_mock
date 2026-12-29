@@ -431,7 +431,14 @@ export function IncidentDetailScreen() {
             fullWidth
           />
           <PrimaryButton
+            label="Export as PDF or Text Report"
+            icon="document-attach-outline"
+            onPress={() => navigation.navigate('ExportReport', { incidentId: incident.id })}
+            fullWidth
+          />
+          <PrimaryButton
             label="Share Formatted Report"
+            variant="secondary"
             icon="share-social"
             onPress={handleShare}
             fullWidth

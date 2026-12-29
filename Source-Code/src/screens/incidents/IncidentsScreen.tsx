@@ -51,6 +51,29 @@ export function IncidentsScreen() {
         }}
       />
 
+      {snapshot.incidents.length > 0 ? (
+        <SurfaceCard
+          tone="primary"
+          elevated={false}
+          padding="md"
+          onPress={() => navigation.navigate('ExportReport', {})}
+          style={styles.exportBanner}
+        >
+          <View style={[styles.exportIcon, { backgroundColor: colors.surface }]}>
+            <Ionicons name="document-attach-outline" size={20} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[typography.bodyStrong, { color: colors.text }]}>
+              Export PDF / Text Report
+            </Text>
+            <Text style={[typography.caption, { color: colors.textSecondary }]}>
+              Combine selected records into a clean, shareable report.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+        </SurfaceCard>
+      ) : null}
+
       {/* Search */}
       <View
         style={[
@@ -213,6 +236,18 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
+  },
+  exportBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  exportIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   filterRow: {
     gap: spacing.sm,

@@ -11,6 +11,7 @@ import missingProofPkg from '../.test-build/data/missingProofData.js';
 import recordBuilderPkg from '../.test-build/utils/recordBuilder.js';
 import checklistPkg from '../.test-build/data/evidenceChecklistData.js';
 import resultsPkg from '../.test-build/utils/results.js';
+import reportExportPkg from '../.test-build/utils/reportExport.js';
 
 const {
   formatCoordinates,
@@ -48,6 +49,7 @@ const {
   EVIDENCE_CHECKLIST_SECTIONS,
 } = checklistPkg;
 const { analyzeRecordCompleteness, generateImprovementSuggestions } = resultsPkg;
+const { buildStructuredHtmlReport, buildStructuredTextReport } = reportExportPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -443,4 +445,54 @@ test('results helpers analyze record completeness and suggest improvements', () 
 
   assert.ok(suggestions.length > 0 && suggestions.length <= 4);
   assert.equal(suggestions[0].priority, 'high');
+});
+
+test('reportExport generates clean text and escaped HTML reports', () => {
+  const incidents = [
+    {
+      id: 'inc_x',
+      title: 'DM <Threat> & Harassment',
+      category: 'harassment',
+      severity: 'high',
+      status: 'open',
+      description: 'Sender @bad wrote "watch out".',
+      locationLabel: 'Instagram (Online)',
+      latitude: 12.97,
+      longitude: 77.61,
+      createdAt: '2026-12-29T10:00:00.000Z',
+      updatedAt: '2026-12-29T10:05:00.000Z',
+      isPrivate: true,
+      notifiedContactIds: [],
+      notes: [{ id: 'n1', text: 'Screenshot saved', createdAt: '2026-12-29T10:05:00.000Z' }],
+    },
+  ];
+  const profile = {
+    fullName: 'Aanya Sharma',
+    phone: '+91 98450 00000',
+    email: 'aanya@example.com',
+    bloodGroup: 'O+',
+    medicalNotes: '',
+    emergencyAlias: 'Aanya',
+  };
+
+  const textOut = buildStructuredTextReport({
+    incidents,
+    profile,
+    includeNotes: true,
+    includeContactDetails: true,
+  });
+  assert.match(textOut, /RECORD #1: DM <Threat> & Harassment/);
+  assert.match(textOut, /\+91 98450 00000/);
+  assert.match(textOut, /Screenshot saved/);
+
+  const htmlOut = buildStructuredHtmlReport({
+    incidents,
+    profile,
+    includeNotes: false,
+    includeContactDetails: false,
+  });
+  assert.match(htmlOut, /<!DOCTYPE html>/);
+  assert.match(htmlOut, /DM &lt;Threat&gt; &amp; Harassment/);
+  assert.doesNotMatch(htmlOut, /\+91 98450 00000/);
+  assert.doesNotMatch(htmlOut, /Screenshot saved/);
 });

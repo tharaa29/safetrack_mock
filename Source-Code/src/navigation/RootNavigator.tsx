@@ -16,6 +16,7 @@ import { CircleScreen } from '../screens/circle/CircleScreen';
 import { ContactDetailScreen } from '../screens/circle/ContactDetailScreen';
 import { EvidenceChecklistScreen } from '../screens/evidence/EvidenceChecklistScreen';
 import { EvidenceGuideScreen } from '../screens/evidence/EvidenceGuideScreen';
+import { ExportReportScreen } from '../screens/export/ExportReportScreen';
 import { GuidesScreen } from '../screens/guides/GuidesScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { IncidentDetailScreen } from '../screens/incidents/IncidentDetailScreen';
@@ -175,6 +176,7 @@ export function RootNavigator() {
               component={RecordBuilderScreen}
               options={{ presentation: 'modal' }}
             />
+            <RootStack.Screen name="ExportReport" component={ExportReportScreen} />
             <RootStack.Screen name="ResultsDashboard" component={ResultsDashboardScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />

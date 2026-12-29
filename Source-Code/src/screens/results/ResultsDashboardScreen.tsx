@@ -472,7 +472,14 @@ export function ResultsDashboardScreen() {
       </View>
 
       <PrimaryButton
+        label="Export PDF / Text Incident Report"
+        icon="document-attach-outline"
+        fullWidth
+        onPress={() => navigation.navigate('ExportReport', {})}
+      />
+      <PrimaryButton
         label="Share Results Summary"
+        variant="secondary"
         icon="share-social-outline"
         fullWidth
         onPress={handleShareSummary}
