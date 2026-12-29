@@ -160,6 +160,28 @@ export function GuidesScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.warning} />
       </SurfaceCard>
 
+      {/* Interactive Evidence Checklist Banner */}
+      <SurfaceCard
+        tone="primary"
+        elevated={false}
+        padding="md"
+        onPress={() => navigation.navigate('EvidenceChecklist')}
+        style={styles.awarenessBanner}
+      >
+        <View style={[styles.catIcon, { backgroundColor: colors.surface }]}>
+          <Ionicons name="checkbox-outline" size={22} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[typography.subheading, { color: colors.text }]}>
+            Evidence Checklist
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            Track screenshots, URLs, timestamps, account details & backups.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+      </SurfaceCard>
+
       {/* Browse 5 Categories */}
       <View style={styles.sectionBlock}>
         <SectionHeader

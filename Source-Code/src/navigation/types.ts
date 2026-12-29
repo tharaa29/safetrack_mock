@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Awareness: undefined;
   Rights: undefined;
   EvidenceGuide: undefined;
+  EvidenceChecklist: undefined;
   PlatformGuides: undefined;
   RealExamples: undefined;
   Quiz: undefined;

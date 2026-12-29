@@ -274,6 +274,19 @@ export function ProgressScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </SurfaceCard>
+
+          <SurfaceCard padding="md" onPress={() => navigation.navigate('EvidenceChecklist')} style={styles.toolRow}>
+            <View style={[styles.toolIcon, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="checkbox-outline" size={22} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.bodyStrong, { color: colors.text }]}>Evidence Checklist</Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                Track screenshots, URLs, timestamps & backups
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </SurfaceCard>
         </View>
       </View>
     </ScreenContainer>

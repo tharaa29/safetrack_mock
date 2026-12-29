@@ -248,6 +248,13 @@ export function EvidenceGuideScreen() {
           onPress={() => navigation.navigate('RecordBuilder')}
         />
         <PrimaryButton
+          label="Interactive Evidence Checklist"
+          variant="secondary"
+          icon="checkbox-outline"
+          fullWidth
+          onPress={() => navigation.navigate('EvidenceChecklist')}
+        />
+        <PrimaryButton
           label="Open Saved Activity Log"
           variant="secondary"
           icon="pulse-outline"

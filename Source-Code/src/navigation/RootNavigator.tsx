@@ -14,6 +14,7 @@ import { AwarenessScreen } from '../screens/awareness/AwarenessScreen';
 import { CategoryDetailScreen } from '../screens/categories/CategoryDetailScreen';
 import { CircleScreen } from '../screens/circle/CircleScreen';
 import { ContactDetailScreen } from '../screens/circle/ContactDetailScreen';
+import { EvidenceChecklistScreen } from '../screens/evidence/EvidenceChecklistScreen';
 import { EvidenceGuideScreen } from '../screens/evidence/EvidenceGuideScreen';
 import { GuidesScreen } from '../screens/guides/GuidesScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
@@ -163,6 +164,7 @@ export function RootNavigator() {
             <RootStack.Screen name="Awareness" component={AwarenessScreen} />
             <RootStack.Screen name="Rights" component={RightsScreen} />
             <RootStack.Screen name="EvidenceGuide" component={EvidenceGuideScreen} />
+            <RootStack.Screen name="EvidenceChecklist" component={EvidenceChecklistScreen} />
             <RootStack.Screen name="PlatformGuides" component={PlatformGuidesScreen} />
             <RootStack.Screen name="RealExamples" component={RealExamplesScreen} />
             <RootStack.Screen name="Quiz" component={QuizScreen} />

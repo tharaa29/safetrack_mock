@@ -9,6 +9,7 @@ import searchPkg from '../.test-build/utils/search.js';
 import quizPkg from '../.test-build/data/quizData.js';
 import missingProofPkg from '../.test-build/data/missingProofData.js';
 import recordBuilderPkg from '../.test-build/utils/recordBuilder.js';
+import checklistPkg from '../.test-build/data/evidenceChecklistData.js';
 
 const {
   formatCoordinates,
@@ -39,6 +40,11 @@ const { searchCatalog } = searchPkg;
 const { calculateQuizScore, QUIZ_QUESTIONS } = quizPkg;
 const { evaluateMissingProofSelection, MISSING_PROOF_SCENARIOS } = missingProofPkg;
 const { calculateRecordCompleteness, formatRecordDescription } = recordBuilderPkg;
+const {
+  buildChecklistShareSummary,
+  computeChecklistProgress,
+  EVIDENCE_CHECKLIST_SECTIONS,
+} = checklistPkg;
 
 test('format helpers produce clean user-facing labels', () => {
   assert.equal(getInitials('Aanya Sharma'), 'AS');
@@ -352,4 +358,19 @@ test('recordBuilder computes completeness and formats structured report text', (
   });
   assert.ok(sparse.percent < 70);
   assert.equal(sparse.missingHints.length, 3);
+});
+
+test('evidenceChecklist computes progress and builds shareable summary', () => {
+  const checked = ['chk_ss_full', 'chk_ss_context', 'chk_ss_raw', 'chk_url_profile'];
+  const progress = computeChecklistProgress(EVIDENCE_CHECKLIST_SECTIONS, checked);
+  assert.equal(progress.completedCount, 4);
+  assert.equal(progress.totalCount, 15);
+  assert.equal(progress.percent, 27);
+  assert.equal(progress.sectionStats[0].isComplete, true);
+  assert.equal(progress.sectionStats[1].done, 1);
+
+  const summary = buildChecklistShareSummary(EVIDENCE_CHECKLIST_SECTIONS, checked);
+  assert.match(summary, /SafeTrace Evidence Checklist \(4\/15 · 27%\)/);
+  assert.match(summary, /\[x\] Full-screen capture saved uncropped/);
+  assert.match(summary, /\[ \] Direct post, comment, or thread URL saved/);
 });
