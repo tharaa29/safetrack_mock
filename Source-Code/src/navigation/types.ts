@@ -22,6 +22,7 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   Search: undefined;
   Awareness: undefined;
+  Rights: undefined;
   CategoryDetail: { categoryId: CategoryId };
   Trace: undefined;
   Trips: undefined;

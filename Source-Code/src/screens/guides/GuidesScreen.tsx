@@ -130,7 +130,13 @@ export function GuidesScreen() {
               <SurfaceCard
                 key={category.id}
                 padding="md"
-                onPress={() => navigation.navigate('CategoryDetail', { categoryId: category.id })}
+                onPress={() => {
+                  if (category.id === 'know_your_rights') {
+                    navigation.navigate('Rights');
+                  } else {
+                    navigation.navigate('CategoryDetail', { categoryId: category.id });
+                  }
+                }}
                 style={styles.categoryCard}
               >
                 <View style={[styles.catIcon, { backgroundColor: palette.bg }]}>

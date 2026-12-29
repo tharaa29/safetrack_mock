@@ -387,9 +387,13 @@ export function HomeScreen() {
             return (
               <Pressable
                 key={category.id}
-                onPress={() =>
-                  navigation.navigate('CategoryDetail', { categoryId: category.id })
-                }
+                onPress={() => {
+                  if (category.id === 'know_your_rights') {
+                    navigation.navigate('Rights');
+                  } else {
+                    navigation.navigate('CategoryDetail', { categoryId: category.id });
+                  }
+                }}
                 style={({ pressed }) => [
                   styles.categoryPill,
                   !isDark && cardShadow(colors.shadow, 'soft'),

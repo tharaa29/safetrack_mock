@@ -25,6 +25,7 @@ import { OnboardingPermissionsScreen } from '../screens/onboarding/OnboardingPer
 import { OnboardingPrivacyScreen } from '../screens/onboarding/OnboardingPrivacyScreen';
 import { OnboardingWelcomeScreen } from '../screens/onboarding/OnboardingWelcomeScreen';
 import { ProgressScreen } from '../screens/progress/ProgressScreen';
+import { RightsScreen } from '../screens/rights/RightsScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { SOSActiveScreen } from '../screens/sos/SOSActiveScreen';
@@ -154,6 +155,7 @@ export function RootNavigator() {
             <RootStack.Screen name="MainTabs" component={MainTabNavigator} />
             <RootStack.Screen name="Search" component={SearchScreen} />
             <RootStack.Screen name="Awareness" component={AwarenessScreen} />
+            <RootStack.Screen name="Rights" component={RightsScreen} />
             <RootStack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
             <RootStack.Screen name="Trace" component={TraceScreen} />
             <RootStack.Screen name="Trips" component={TripsScreen} />
